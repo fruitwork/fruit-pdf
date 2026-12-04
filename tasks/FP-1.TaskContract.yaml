@@ -1,0 +1,16 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FP-1
+  title: "FP0: the fruit-pdf epic doc set, inherited history and feature matrix"
+spec:
+  goal: "The fruit-pdf-app doc set (README, design, plan, risks, status), MOVE-MAP.md, move-map.json, inherited/ and feature-matrix.md are on main."
+  affects:
+    - "specs/epics/fruit-pdf-app/**"
+    - "tasks/**"
+    - "ai/context/fruit-pdf-ledger.md"
+  doneWhen:
+    - "specs/epics/fruit-pdf-app/ holds README, design, implementation-plan, risks-and-open-questions, IMPLEMENTATION-STATUS, MOVE-MAP.md, move-map.json and feature-matrix.md"
+    - "specs/epics/fruit-pdf-app/inherited/ is a read-only copy of Pagewell's specs/epics/pagewell-pdf-workspace/ at d0dcc906 with a header saying it is history"
+    - "feature-matrix.md has a frozen 'Pagewell status' column and a live 'Fruit status' column"
+  gates: []
