@@ -8,7 +8,7 @@ When it ships, a member opens a PDF from the Fruit drive and edits it in `pdf.fr
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
+| Status | In progress (FP0 ✅) |
 | Cluster | **FP** (FP0–FP8) · Orunbase epic `fruit-pdf-app` = EP-2 (`epc_M8VHPWN3`) in workspace `fruit-pdf` (`ws_PZ26XB18`) |
 | Owner(s) | `apps/pdf-web` (editor, signing page, app pages) · `apps/pdf-app-worker` (manifest, app API, sign) · `apps/pdf-runner-worker` + `containers/pdf-runner` (jobs) · `crates/fruit-pdf-bridge` · `vendor/pdfcraft` · `packages/pdf-db` |
 | Builds on | `cirrus-baseline` `baseline-v29` (wiring only; its platform workers are removed in FP1), derived from `vijayakrishnans/pagewell@d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e` (Apache-2.0); PdfCraft `v0.22.0` (`ac140f80…`); fruit-core contracts by release |
