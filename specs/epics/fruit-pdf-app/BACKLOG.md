@@ -1,0 +1,16 @@
+# fruit-pdf-app — backlog (deferred)
+
+Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell's reason, plus Fruit's own deferrals.
+
+| Source | Row | Summary |
+|---|---|---|
+| GAPS | Canvas accessibility | egui canvas has no DOM for AT; accepted (PW-J) |
+| GAPS | Edit existing text, non-Latin OCR | Engine limits; deferred upstream |
+| GAPS | Server comments drawn in the PDF view | not done: needs bridge annotation calls + strip on save |
+| GAPS | A trusted signing certificate | not done: self-signed Pagewell ID; CA/AATL is a purchase |
+| GAPS | Timestamp (PAdES B-T) | not done: needs a timestamp authority |
+| GAPS | Office → PDF | deferred: needs quarantined intake + own LibreOffice container |
+| BACKLOG | E-sign#1 | Trusted CA/AATL signing certificate and PAdES B-T timestamp |
+
+| Fruit | Choose the PDF app's fruit name | `PDF_APP_NAME` = `Fruit PDF` is a placeholder in one constant and the manifest; renaming is one task. |
+| Fruit | PDFCRAFT_REF bump | stays `v0.22.0`; a bump is its own task (P2 no longer applies upstream). |
