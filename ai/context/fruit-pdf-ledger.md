@@ -32,8 +32,8 @@ FP0 `mls_MRMBSSY8` · FP1 `mls_NJ292JVH` · FP2 `mls_WS2NKJXQ` · FP3 `mls_RHSDR
 
 | Key | Milestone | PR | Rung |
 |---|---|---|---|
-| FP-1 | FP0 | (this PR) | |
-| FP-2 | FP0 | | |
+| FP-1 | FP0 | #3 (bcbb206) | done on merge |
+| FP-2 | FP0 | (this PR) | |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

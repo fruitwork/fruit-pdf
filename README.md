@@ -1,10 +1,25 @@
 # Fruit PDF
 
-A multi-tenant SaaS on Cloudflare alone, kept as an
-[Orun](https://github.com/sourceplane/orun) desired-state repository:
-twelve bounded-context Workers behind one public edge API, a Next.js console
-on Workers + Static Assets, and Cloudflare D1 and KV as the data plane.
-Merges to `main` deploy it to `stage` and `prod`.
+**Fruit PDF: the PDF app of Fruit.work, built on PdfCraft.**
+
+Edit PDFs in the browser, run heavy jobs (OCR, compress, merge, split, redact, flatten, render, print and more) in a sandboxed runner, and send documents for simple electronic signature. Fruit PDF plugs into [fruit-core](https://github.com/fruitwork/fruit-core) for sign-in, organisations, the drive, comments, Ask and the MCP endpoint, so it keeps no identity, org, billing or drive of its own. Its own database holds only envelopes, signers, fields and evidence.
+
+## Lineage
+
+- Derived from [Pagewell](https://github.com/vijayakrishnans/pagewell) at `d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e` (Apache-2.0), modified: Pagewell's editor, PDF runner, e-signatures and tool catalog moved here. Pagewell's own epic is kept as history in [`specs/epics/fruit-pdf-app/inherited/`](specs/epics/fruit-pdf-app/inherited/).
+- Built on [PdfCraft](https://github.com/storytold/pdfcraft) `v0.22.0` (Apache-2.0), vendored as a subtree with two small patches listed in `vendor/UPSTREAM-PATCHES.md`. Fonts and icons keep their own licences ([`ATTRIBUTION.md`](ATTRIBUTION.md), SIL OFL fonts).
+- Built from the [Orunbase](https://orunbase.com) `cirrus-baseline` (listed on [openproduct.live](https://openproduct.live)).
+- **Not affiliated with ArtCraft or Adobe.** The ArtCraft name and marks are not used. See [`NOTICE`](NOTICE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+Simple electronic signatures only; not qualified signatures.
+
+## Where things are
+
+| | |
+|---|---|
+| Design of record | [`specs/epics/fruit-pdf-app/`](specs/epics/fruit-pdf-app/) (epic FP, FP0–FP8) |
+| Deploys | merges to `main` converge `stage` and `prod` through Orunbase (workspace `fruit-pdf`) |
+| Contributing | [`CONTRIBUTING.md`](CONTRIBUTING.md) · security: [`SECURITY.md`](SECURITY.md) |
 
 ## Live deployment
 
@@ -102,3 +117,5 @@ secret in the workspace.
 The product answers on workers.dev from its first deploy. To serve it on
 your own domain, follow "Setting the domain later" in
 [ai/context/operations.md](ai/context/operations.md).
+
+Licensed under Apache-2.0.

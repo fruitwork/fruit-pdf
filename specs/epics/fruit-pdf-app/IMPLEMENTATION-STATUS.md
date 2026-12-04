@@ -4,7 +4,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 
 | Milestone | State | PR |
 |---|---|---|
-| FP0 — the spec | | |
+| FP0 — the spec | ✅ done (FP-1 spec, FP-2 listing-ready) | #3, this PR |
 | FP1 — app skeleton | | |
 | FP2 — editor + import | | |
 | FP3 — jobs + tools through core | | |
