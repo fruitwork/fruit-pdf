@@ -1721,7 +1721,8 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "moved"
+   "status": "moved",
+   "note": "FP5: an agent's calls in the live session share its history (cards, Undo, confirm)"
   },
   {
    "path": "apps/editor-web/public/cloud.js",
@@ -1761,7 +1762,8 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "moved"
+   "status": "moved",
+   "note": "FP5: starts the live session (public/session.js)"
   },
   {
    "path": "apps/editor-web/public/favicon.svg",
@@ -1781,7 +1783,8 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "moved"
+   "status": "moved",
+   "note": "FP5: the room socket also carries the live session (send, onOpen, onEvent)"
   },
   {
    "path": "apps/editor-web/public/signing.js",
@@ -3185,7 +3188,7 @@
    "newPath": "apps/mcp-worker/src/tools.ts",
    "renames": [],
    "milestone": "FC1",
-   "note": "becomes the multi-app gateway in FC5",
+   "note": "multi-app gateway in FC5; FC7: tool_call target auto/session/cloud, arguments validated in core",
    "status": "verified"
   },
   {
@@ -4803,7 +4806,7 @@
    "newPath": "apps/review-worker/src/room.ts",
    "renames": [],
    "milestone": "FC1",
-   "note": "+ live-session relay in FC7",
+   "note": "FC7: the DocRoom relays tool calls to a registered tab (session.register/call/result)",
    "status": "verified"
   },
   {
@@ -4812,7 +4815,7 @@
    "newPath": "apps/review-worker/src/router.ts",
    "renames": [],
    "milestone": "FC1",
-   "note": "+ live-session relay in FC7",
+   "note": "FC7: internal session relay and live-sessions routes",
    "status": "verified"
   },
   {
@@ -8461,7 +8464,7 @@
    "newPath": "packages/contracts/src/review.ts",
    "renames": [],
    "milestone": "FC1",
-   "note": "contracts + sdk published as tarballs in FC2",
+   "note": "contracts + sdk published as tarballs in FC2; FC7: session.* room events and commands (0.5.0)",
    "status": "verified"
   },
   {
@@ -14123,12 +14126,12 @@
   {
    "path": "tests/pdf-jobs-worker/src/reuse.test.ts",
    "dest": "core",
-   "newPath": "tests/jobs-worker/src/reuse.test.ts",
+   "newPath": "tests/jobs-worker/src/runner.test.ts",
    "renames": [
     "path"
    ],
    "milestone": "FC4",
-   "note": "split: generic job DOs, alarms, retries, warm runner, upload keys",
+   "note": "split: warm-instance reuse is checked in runner.test.ts (FC4)",
    "status": "moved"
   },
   {

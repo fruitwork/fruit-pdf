@@ -198,13 +198,13 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/editor-web/editor-artifact.pin.json` | pdf | `apps/pdf-web/editor-artifact.pin.json` | path | FP2 | moved |  |
 | `apps/editor-web/package.json` | pdf | `apps/pdf-web/package.json` | path | FP2 | moved |  |
 | `apps/editor-web/public/ask.js` | pdf | `apps/pdf-web/public/ask.js` | path | FP2 | moved |  |
-| `apps/editor-web/public/assistant.js` | pdf | `apps/pdf-web/public/assistant.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/assistant.js` | pdf | `apps/pdf-web/public/assistant.js` | path | FP2 | moved | FP5: an agent's calls in the live session share its history (cards, Undo, confirm) |
 | `apps/editor-web/public/cloud.js` | pdf | `apps/pdf-web/public/cloud.js` | path | FP2 | moved |  |
 | `apps/editor-web/public/editor.css` | pdf | `apps/pdf-web/public/editor.css` | path | FP2 | moved |  |
 | `apps/editor-web/public/editor.html` | pdf | `apps/pdf-web/public/editor.html` | path | FP2 | moved |  |
-| `apps/editor-web/public/editor.js` | pdf | `apps/pdf-web/public/editor.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/editor.js` | pdf | `apps/pdf-web/public/editor.js` | path | FP2 | moved | FP5: starts the live session (public/session.js) |
 | `apps/editor-web/public/favicon.svg` | pdf | `apps/pdf-web/public/favicon.svg` | path | FP2 | moved |  |
-| `apps/editor-web/public/review.js` | pdf | `apps/pdf-web/public/review.js` | path | FP2 | moved |  |
+| `apps/editor-web/public/review.js` | pdf | `apps/pdf-web/public/review.js` | path | FP2 | moved | FP5: the room socket also carries the live session (send, onOpen, onEvent) |
 | `apps/editor-web/public/signing.js` | pdf | `apps/pdf-web/public/signing.js` | path | FP2 | moved |  |
 | `apps/editor-web/public/space.js` | pdf | `apps/pdf-web/public/space.js` | path | FP2 | moved |  |
 | `apps/editor-web/scripts/editor-artifact.mjs` | pdf | `apps/pdf-web/scripts/editor-artifact.mjs` | path | FP2 | moved |  |
@@ -359,7 +359,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/mcp-worker/src/record.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `apps/mcp-worker/src/router.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `apps/mcp-worker/src/settings.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
-| `apps/mcp-worker/src/tools.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
+| `apps/mcp-worker/src/tools.ts` | core | = | — | FC1 | verified | multi-app gateway in FC5; FC7: tool_call target auto/session/cloud, arguments validated in core |
 | `apps/mcp-worker/tsconfig.json` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `apps/mcp-worker/wiring.fixture.json` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `apps/mcp-worker/wrangler.template.jsonc` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
@@ -533,8 +533,8 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/review-worker/src/index.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
 | `apps/review-worker/src/notify.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
 | `apps/review-worker/src/public.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
-| `apps/review-worker/src/room.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
-| `apps/review-worker/src/router.ts` | core | = | — | FC1 | verified | + live-session relay in FC7 |
+| `apps/review-worker/src/room.ts` | core | = | — | FC1 | verified | FC7: the DocRoom relays tool calls to a registered tab (session.register/call/result) |
+| `apps/review-worker/src/router.ts` | core | = | — | FC1 | verified | FC7: internal session relay and live-sessions routes |
 | `apps/review-worker/tsconfig.json` | core | = | — | FC1 | verified | + live-session relay in FC7 |
 | `apps/review-worker/wiring.fixture.json` | core | = | — | FC1 | verified | + live-session relay in FC7 |
 | `apps/review-worker/wrangler.template.jsonc` | core | = | — | FC1 | verified | + live-session relay in FC7 |
@@ -951,7 +951,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `packages/contracts/src/notifications.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/contracts/src/policy.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/contracts/src/projects.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
-| `packages/contracts/src/review.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
+| `packages/contracts/src/review.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2; FC7: session.* room events and commands (0.5.0) |
 | `packages/contracts/src/security-events.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/contracts/src/service-principal.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `packages/contracts/src/sharing.ts` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
@@ -1572,7 +1572,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tests/pdf-jobs-worker/package.json` | core | `tests/jobs-worker/package.json` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `tests/pdf-jobs-worker/src/harness.ts` | core | `tests/jobs-worker/src/harness.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `tests/pdf-jobs-worker/src/jobs.test.ts` | core | `tests/jobs-worker/src/jobs.test.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
-| `tests/pdf-jobs-worker/src/reuse.test.ts` | core | `tests/jobs-worker/src/reuse.test.ts` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
+| `tests/pdf-jobs-worker/src/reuse.test.ts` | core | `tests/jobs-worker/src/runner.test.ts` | path | FC4 | moved | split: warm-instance reuse is checked in runner.test.ts (FC4) |
 | `tests/pdf-jobs-worker/tsconfig.json` | core | `tests/jobs-worker/tsconfig.json` | path | FC4 | moved | split: generic job DOs, alarms, retries, warm runner, upload keys |
 | `tests/policy-engine/component.yaml` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |
 | `tests/policy-engine/docs/architecture.md` | core | = | — | FC1 | verified | contracts + sdk published as tarballs in FC2 |

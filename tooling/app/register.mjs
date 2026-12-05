@@ -14,6 +14,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
+import { readToolCatalog } from "../../apps/pdf-web/scripts/tool-catalog.mjs";
+
 const ROOT = new URL("../../", import.meta.url);
 
 /** The manifest as JSON, or the problems found before core sees it. */
@@ -30,6 +32,12 @@ export function loadManifest(text) {
   if (manifest.id !== "pdf") errors.push("id must be pdf (this repository registers the PDF app)");
   if (typeof manifest.name !== "string" || !manifest.name) errors.push("name is required");
   if (!Array.isArray(manifest.fileTypes) || !manifest.fileTypes.length) errors.push("fileTypes must list at least one type");
+  if (manifest.tools !== undefined) {
+    const t = manifest.tools;
+    if (!t || typeof t !== "object" || typeof t.catalog !== "string" || !t.catalog.startsWith("https://")) errors.push("tools.catalog must be an https URL");
+    if (!Array.isArray(t?.executors) || !t.executors.length || t.executors.some((x) => x !== "cloud" && x !== "session")) errors.push("tools.executors must list cloud and/or session");
+    if (t?.executors?.includes("cloud") && !manifest.bindings?.runner) errors.push("bindings.runner is required for the cloud executor");
+  }
   const editor = manifest.routes?.editor;
   if (typeof editor !== "string" || !editor.startsWith("https://") || !editor.includes("{docId}")) errors.push("routes.editor must be an https URL with {docId}");
   return errors.length ? { ok: false, errors } : { ok: true, manifest };
@@ -81,6 +89,27 @@ async function main() {
     process.exit(1);
   }
   console.log(`✓ registered in ${env} (${body?.data?.changed === false ? "unchanged" : "updated"})`);
+
+  // The tool catalog (FC5), uploaded by the same identity after the manifest: core cannot fetch
+  // the editor's /tools.json itself (workers.dev to workers.dev), so it gets the same document.
+  if (loaded.manifest.tools) {
+    const catalog = readToolCatalog();
+    const up = await fetch(`${api}/v1/admin/apps/pdf/catalog`, {
+      method: "PUT",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify(catalog),
+    });
+    const upBody = await up.json().catch(() => null);
+    if (up.status === 422) {
+      for (const e of upBody?.error?.details?.catalog ?? []) console.error(`✗ catalog ${e.path}: ${e.message}`);
+      process.exit(1);
+    }
+    if (!up.ok) {
+      console.error(`✗ catalog upload failed: ${up.status} ${upBody?.error?.code ?? ""} ${upBody?.error?.message ?? ""}`);
+      process.exit(1);
+    }
+    console.log(`✓ tool catalog: ${catalog.tools.length} tools (${upBody?.data?.changed === false ? "unchanged" : "updated"})`);
+  }
 
   const listed = ((await (await fetch(`${api}/v1/apps`)).json())?.data?.apps ?? []).find((a) => a.id === "pdf");
   if (!listed) {

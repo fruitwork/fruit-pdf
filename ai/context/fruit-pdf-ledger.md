@@ -40,7 +40,8 @@ FP0 `mls_MRMBSSY8` · FP1 `mls_NJ292JVH` · FP2 `mls_WS2NKJXQ` · FP3 `mls_RHSDR
 | FP-2 | FP0 | #4 | done on merge |
 | FP-3 | FP1 | #5 (eb5a0bb) | done; task not minted (W2) |
 | FP-4 | FP2 | #6, #7, #8 | done; task not minted (W2) |
-| FP-5 | FP3 | #9, #10, #11, (this PR, part 4) | in progress; deploy waits on W4; task not minted (W2) |
+| FP-5 | FP3 | #9, #10, #11, #12 | in progress; deploy waits on W4; task not minted (W2) |
+| FP-7 | FP5 | (this PR: live session) | in progress; task not minted (W2) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

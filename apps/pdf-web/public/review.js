@@ -179,6 +179,9 @@ export function startReview({ cloud, say, setEditable, reload }) {
     if (state.ws?.readyState === WebSocket.OPEN) state.ws.send(JSON.stringify(c));
   }
 
+  // Others on this socket (the live session, FP5): told of each (re)connection and every event.
+  const listeners = { open: new Set(), event: new Set() };
+
   async function connect() {
     if (state.closed) return;
     let t;
@@ -195,6 +198,7 @@ export function startReview({ cloud, say, setEditable, reload }) {
     ws.addEventListener("open", () => {
       state.retry = 0;
       refresh(); // anything said while we were away
+      for (const fn of listeners.open) fn();
     });
     ws.addEventListener("message", (e) => {
       let ev;
@@ -211,6 +215,7 @@ export function startReview({ cloud, say, setEditable, reload }) {
         $("newer-text").textContent = `${ev.by ?? "Someone"} saved version ${ev.version}.`;
         $("newer").hidden = false;
       }
+      for (const fn of listeners.event) fn(ev);
     });
     ws.addEventListener("close", () => {
       clearInterval(state.renew);
@@ -251,6 +256,17 @@ export function startReview({ cloud, say, setEditable, reload }) {
     },
     get threads() {
       return [...threads.values()];
+    },
+    /** Send a command on the room's socket (dropped while it is away). */
+    send: cmd,
+    /** Call `fn()` now if the socket is open, and on every reconnection. */
+    onOpen(fn) {
+      listeners.open.add(fn);
+      if (state.ws?.readyState === WebSocket.OPEN) fn();
+    },
+    /** Call `fn(event)` for every event the room sends. */
+    onEvent(fn) {
+      listeners.event.add(fn);
     },
   };
   return handle;

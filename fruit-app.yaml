@@ -2,8 +2,9 @@
 # tooling/app/register.mjs validates it and PUTs it to core's registry with this repository's
 # GitHub Actions identity (.github/workflows/app-register.yml), after each deploy on main.
 #
-# It grows with the app: the runner and its jobs catalog join in FP3 (bindings.runner,
-# jobs.operations, tools), the app worker and the Envelopes/Tools pages in FP4/FP6
+# It grows with the app: the tool catalog joins in FP5 with the session executor (the editor tab
+# runs the tools for the person's agents; register.mjs uploads the catalog after the manifest), the
+# runner and its jobs in FP3 (bindings.runner, jobs.operations, and the cloud executor), the app worker and the Envelopes/Tools pages in FP4/FP6
 # (bindings.app, routes.pages). A binding core cannot find marks the app unavailable, so none is
 # declared before its worker exists.
 manifestVersion: 1
@@ -21,6 +22,9 @@ routes:
   editor: "https://fruit-pdf-web-{env}.fruitwork.workers.dev/edit/{docId}?org={orgId}"
   pages: []
 bindings: {}
+tools:
+  catalog: "https://fruit-pdf-web-{env}.fruitwork.workers.dev/tools.json"
+  executors: [session]
 permissions:
   - files.read
   - files.write
