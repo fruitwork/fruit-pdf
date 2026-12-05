@@ -13,11 +13,12 @@ spec:
       - { path: docs/runbook.md, role: runbook, title: Runbook }
   domain: fruit-pdf-jobs
   path: apps/pdf-runner-worker
-  # Stage and prod verify only (a dry run of the prod config and the pin check) until the
-  # workspace holds a Containers-capable deploy token (WAITING W4): deploying a Container needs
-  # Containers Edit, which the workspace's workers-deploy token lacks. The deploy rules, the
-  # token (secretEnv CLOUDFLARE_DEPLOY_TOKEN + deployTokenEnv), the signing ID (FP4) and the
-  # image push (preDeployCommand) land together once it exists — see docs/runbook.md.
+  # Deploys on stage with the workspace's Containers-capable token (CLOUDFLARE_CONTAINERS_TOKEN,
+  # Orun's workers-containers-deploy template: the workers-deploy token lacks Containers Edit).
+  # Pre-deploy pushes the pinned, tested image to Cloudflare's registry. Prod verifies until
+  # stage has run jobs end to end (jobs-stage, runner-cold-stage). See docs/runbook.md.
+  secretEnv:
+    CLOUDFLARE_DEPLOY_TOKEN: "secret://ws_PZ26XB18/fruit-pdf/{{ .environment }}/CLOUDFLARE_CONTAINERS_TOKEN"
   subscribe:
     environments:
       - name: dev
@@ -25,6 +26,10 @@ spec:
       - name: stage
         dependencyMode: advisory
         profile: verify
+        profileRules:
+          - profile: deploy
+            when:
+              triggerRef: github-push-main
       - name: prod
         dependencyMode: advisory
         profile: verify
@@ -33,6 +38,7 @@ spec:
     pnpmVersion: "10.12.1"
     workspaceDir: ../..
     appDir: .
+    deployTokenEnv: CLOUDFLARE_DEPLOY_TOKEN
 
     turboFilter: "@fruit-pdf/pdf-runner-worker"
     wranglerConfig: wrangler.jsonc
