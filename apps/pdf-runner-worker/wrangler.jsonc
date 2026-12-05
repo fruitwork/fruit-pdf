@@ -1,0 +1,44 @@
+// pdf-runner-worker (FP3): Fruit PDF's runner, bound by fruit-core's jobs-worker as RUNNER_PDF
+// (the manifest's bindings.runner). One PdfRunner container per org's instance on stage and prod.
+// The image is the tested one pinned in runner/runner-image.pin.json; pre-deploy pushes it to
+// Cloudflare's registry as the tag named in "image" below (scripts/push-runner-image.mjs checks
+// the two agree). No public route: only service bindings reach it.
+{
+  "name": "fruit-pdf-runner-worker",
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/index.ts",
+  "minify": false,
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PdfRunner"] }],
+  "env": {
+    "dev": {},
+    "stage": {
+      "workers_dev": false,
+      "durable_objects": { "bindings": [{ "name": "PDF_RUNNER", "class_name": "PdfRunner" }] },
+      "containers": [
+        {
+          "class_name": "PdfRunner",
+          "image": "registry.cloudflare.com/fruit-pdf-pdf-runner:f3168aa286fe6a7ec4d4c1159794eecd",
+          "instance_type": "standard-1",
+          "max_instances": 5
+        }
+      ]
+    },
+    "prod": {
+      "workers_dev": false,
+      "durable_objects": { "bindings": [{ "name": "PDF_RUNNER", "class_name": "PdfRunner" }] },
+      "containers": [
+        {
+          "class_name": "PdfRunner",
+          "image": "registry.cloudflare.com/fruit-pdf-pdf-runner:f3168aa286fe6a7ec4d4c1159794eecd",
+          "instance_type": "standard-1",
+          "max_instances": 10
+        }
+      ]
+    }
+  }
+}

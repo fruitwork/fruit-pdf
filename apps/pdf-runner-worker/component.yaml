@@ -1,0 +1,51 @@
+apiVersion: sourceplane.io/v1
+kind: Component
+metadata:
+  name: pdf-runner-worker
+  description: Fruit PDF's runner — fruit-core's jobs-worker binds it as RUNNER_PDF; it passes each checked job to the org's pdf-runner container (OCR, compress, merge, split, render…)
+spec:
+  type: cloudflare-worker-turbo
+  lifecycle: experimental
+  owner: fruit-pdf
+  docs:
+    overview: docs/overview.md
+    pages:
+      - { path: docs/runbook.md, role: runbook, title: Runbook }
+  domain: fruit-pdf-jobs
+  path: apps/pdf-runner-worker
+  # Stage and prod verify only (a dry run of the prod config and the pin check) until the
+  # workspace holds a Containers-capable deploy token (WAITING W4): deploying a Container needs
+  # Containers Edit, which the workspace's workers-deploy token lacks. The deploy rules, the
+  # token (secretEnv CLOUDFLARE_DEPLOY_TOKEN + deployTokenEnv), the signing ID (FP4) and the
+  # image push (preDeployCommand) land together once it exists — see docs/runbook.md.
+  subscribe:
+    environments:
+      - name: dev
+        profile: verify
+      - name: stage
+        dependencyMode: advisory
+        profile: verify
+      - name: prod
+        dependencyMode: advisory
+        profile: verify
+  parameters:
+    nodeVersion: "22"
+    pnpmVersion: "10.12.1"
+    workspaceDir: ../..
+    appDir: .
+
+    turboFilter: "@fruit-pdf/pdf-runner-worker"
+    wranglerConfig: wrangler.jsonc
+    installCommand: pnpm install --frozen-lockfile
+    buildCommand: pnpm exec turbo run build --filter=@fruit-pdf/pdf-runner-worker
+    typecheckCommand: pnpm exec turbo run typecheck --filter=@fruit-pdf/pdf-runner-worker
+    dryRunCommand: pnpm exec wrangler deploy --dry-run --config wrangler.jsonc --env prod
+    deployCommand: pnpm exec wrangler deploy --config wrangler.jsonc --env prod
+    preDeployCommand: node scripts/push-runner-image.mjs push
+    migrationCommand: "echo 'No migrations.'"
+    smokeCommand: "echo 'No public route; exercised through fruit-core jobs-worker.'"
+  labels:
+    team: fruit-pdf
+    layer: runtime
+    surface: jobs
+    runtime: cloudflare

@@ -7,7 +7,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FP0 — the spec | ✅ done (FP-1 spec, FP-2 listing-ready) | #3, this PR |
 | FP1 — app skeleton | ✅ done 2026-12-05 (FP-3): Rust lane and `editor:build` green on main | #5 (eb5a0bb) |
 | FP2 — editor + import | ✅ done 2026-12-05 (FP-4): on stage the editor opened a drive document through core, saved v2, survived a stale save and restored v1; `pdf` registered and listed `available` ([run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) | #6, #7, this PR |
-| FP3 — jobs + tools through core | in progress (FP-5): part 1, the runner image and its publishing, in review | FP-5 PR |
+| FP3 — jobs + tools through core | in progress (FP-5): part 1 merged (#9, the runner image); part 2, `pdf-runner-worker`, in review — verify only until the Containers token exists (WAITING W4) | FP-5 PRs |
 | FP4 — e-sign on Fruit | | |
 | FP5 — live-session executor | | |
 | FP6 — app pages | | |
@@ -53,6 +53,11 @@ No Workers-and-D1-only baseline is supported by the software-factory skill (cirr
 - **The container speaks fruit-core's runner protocol.** Its headers are `x-fruit-run`, `x-fruit-outputs` and `x-fruit-pages` (`@fruit/contracts/runner`); the body layout and `{error: {code, message}}` were already the same. The extra request fields core sends (`protocol`, `app`, `instance`, `job`, `org`) are ignored by the container; the runner worker checks them.
 - **The engine-tool allowlist has one output.** Pagewell also generated it into `packages/contracts` for its jobs-worker and MCP; in Fruit the list belongs to the app and is published with its tool catalog (part 2).
 - **The sealed PDF names Fruit PDF** (`reason: "Completed with Fruit PDF e-sign"`, `contact: "Fruit PDF"`); the signing ID itself is new in FP4.
+- **`pdf-runner-worker` is a pass-through, not Pagewell's jobs worker.** Job rows, alarms, retries, reading inputs and saving results are fruit-core's jobs-worker (FC4). This worker checks `x-fruit-run` (protocol 1, app `pdf`, an operation name, `instance: org:<id>`, input sizes adding up to the body) and hands the request to the `PdfRunner` container instance named by `instance` (one per org, as PW-99), returning its answer untouched. It does not depend on `@fruit/app-sdk` (unreleased, fruit-core W1); `src/protocol.ts` mirrors the contract's names.
+- **Pagewell's `execute.ts` is core's** (its move-map row is `moved`, absorbed: no file in fruit-pdf). Its only PDF-specific part named new documents (`(merged)`, `(part i of n)`, `(pages …)`); core names them `<first input> (<operation>)`, numbered when several. Accepted: the names are cosmetic and the same for every app.
+- **Stage and prod verify only.** Deploying a Container needs a Containers Edit token and Workers Paid; the workspace has only the workers-deploy token (WAITING W4). Until then the worker is dry-run on every PR and `main`, the pin is checked, and the manifest keeps no runner (core would list the app unavailable). The deploy rule, token, image push, `RUNNER_PDF` in fruit-core and the manifest's `bindings.runner`/`jobs` land together after W4.
+- **Legacy container scheduling kept.** wrangler 4 warns that the default (non Durable Object) scheduling is deprecated; it is what Pagewell ran in production. Moving to `scheduling_policy: durable_object` changes the config shape and needs a replacement application (BACKLOG).
+- **The `sign` instance waits for FP4.** Core's protocol names `org:<id>` instances only; Pagewell's platform-wide `sign` instance for `sign_complete` comes back with the sign module.
 
 ## Inherited departures
 
