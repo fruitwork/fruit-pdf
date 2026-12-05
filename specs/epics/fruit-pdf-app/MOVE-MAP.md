@@ -13,7 +13,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `.github/workflows/brand-check.yml` | both-template | = | — | FC1 | verified | each repo keeps its bootstrap's CI; Pagewell's additions ported |
 | `.github/workflows/ci.yml` | both-template | = | — | FC1 | verified | each repo keeps its bootstrap's CI; Pagewell's additions ported |
 | `.github/workflows/editor-e2e.yml` | pdf | = | — | FP1 | planned |  |
-| `.github/workflows/pdf-runner.yml` | pdf | = | — | FP1 | planned |  |
+| `.github/workflows/pdf-runner.yml` | pdf | = | — | FP3 | moved | returns with the runner image (FP3) |
 | `.github/workflows/prod-smoke.yml` | core | = | — | FC10 | planned |  |
 | `.github/workflows/rust.yml` | pdf | = | — | FP1 | moved |  |
 | `.gitignore` | both-template | = | — | FC1 | verified | bootstrap's version kept; additions reconciled (RECONCILE.md) |
@@ -799,14 +799,14 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `apps/webhooks-worker/tsconfig.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/webhooks-worker/wiring.fixture.json` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
 | `apps/webhooks-worker/wrangler.template.jsonc` | core | = | — | FC1 | verified | Cirrus platform; behaviour unchanged |
-| `containers/pdf-runner/Dockerfile` | pdf | = | — | FP3 | planned | image recipe unchanged; lands with pdf-runner-worker (FP3) |
-| `containers/pdf-runner/engine-tools.json` | pdf | = | — | FP3 | planned | image recipe unchanged; lands with pdf-runner-worker (FP3) |
-| `containers/pdf-runner/operations.mjs` | pdf | = | — | FP3 | planned | image recipe unchanged; lands with pdf-runner-worker (FP3) |
-| `containers/pdf-runner/package.json` | pdf | = | — | FP3 | planned | image recipe unchanged; lands with pdf-runner-worker (FP3) |
-| `containers/pdf-runner/server.mjs` | pdf | = | — | FP3 | planned | image recipe unchanged; lands with pdf-runner-worker (FP3) |
-| `containers/pdf-runner/test/fixtures.mjs` | pdf | = | — | FP3 | planned | image recipe unchanged; lands with pdf-runner-worker (FP3) |
-| `containers/pdf-runner/test/operations.test.mjs` | pdf | = | — | FP3 | planned | image recipe unchanged; lands with pdf-runner-worker (FP3) |
-| `containers/pdf-runner/test/run-tests.mjs` | pdf | = | — | FP3 | planned | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/Dockerfile` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/engine-tools.json` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/operations.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/package.json` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/server.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/test/fixtures.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/test/operations.test.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
+| `containers/pdf-runner/test/run-tests.mjs` | pdf | = | — | FP3 | moved | image recipe unchanged; lands with pdf-runner-worker (FP3) |
 | `crates/pagewell-web-bridge/Cargo.toml` | pdf | `crates/fruit-pdf-bridge/Cargo.toml` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
 | `crates/pagewell-web-bridge/clippy.toml` | pdf | `crates/fruit-pdf-bridge/clippy.toml` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
 | `crates/pagewell-web-bridge/src/brand.rs` | pdf | `crates/fruit-pdf-bridge/src/brand.rs` | path, crate, worker/script/binding names | FP1 | moved | implements the fruit-host trait |
@@ -1686,7 +1686,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tooling/e2e/runner-cold-stage.mjs` | pdf | = | — | FP7 | planned | retargeted through core's edge and MCP gateway |
 | `tooling/e2e/sharing-stage.mjs` | core | = | — | FC1 | verified |  |
 | `tooling/e2e/sign-stage.mjs` | pdf | = | — | FP7 | planned | retargeted through core's edge and MCP gateway |
-| `tooling/engine-tools/build-allowlist.mjs` | pdf | = | — | FP3 | planned |  |
+| `tooling/engine-tools/build-allowlist.mjs` | pdf | = | — | FP3 | moved |  |
 | `tooling/eslint/index.js` | both-template | = | — | FC1 | verified | copied to both; brand-check also forbids 'Pagewell' |
 | `tooling/eslint/package.json` | both-template | = | — | FC1 | verified | copied to both; brand-check also forbids 'Pagewell' |
 | `tooling/tsconfig/base.json` | both-template | = | — | FC1 | verified | copied to both; brand-check also forbids 'Pagewell' |

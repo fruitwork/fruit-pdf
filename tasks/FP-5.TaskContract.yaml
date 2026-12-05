@@ -1,0 +1,24 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FP-5
+  title: "FP3: jobs and tools through core"
+spec:
+  goal: "Fruit PDF's runner (containers/pdf-runner behind apps/pdf-runner-worker, a Cloudflare Container per org) answers fruit-core's runner protocol; the manifest declares its jobs catalog, fruit-core's jobs-worker binds RUNNER_PDF, and every Pagewell operation runs through core's edge."
+  affects:
+    - "containers/**"
+    - "apps/**"
+    - "tests/**"
+    - "tooling/**"
+    - ".github/workflows/**"
+    - "fruit-app.yaml"
+    - "intent.yaml"
+    - "package.json"
+    - "pnpm-lock.yaml"
+    - "specs/epics/fruit-pdf-app/**"
+    - "tasks/**"
+    - "ai/context/fruit-pdf-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "jobs-stage (22/22) and runner-cold-stage pass through core's edge; mcp-jobs-stage (24/24) through core's gateway once it serves app tools (FC5)"
+  gates: []

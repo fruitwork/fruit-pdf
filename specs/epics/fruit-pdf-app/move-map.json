@@ -44,8 +44,9 @@
    "dest": "pdf",
    "newPath": ".github/workflows/pdf-runner.yml",
    "renames": [],
-   "milestone": "FP1",
-   "status": "planned"
+   "milestone": "FP3",
+   "status": "moved",
+   "note": "returns with the runner image (FP3)"
   },
   {
    "path": ".github/workflows/prod-smoke.yml",
@@ -7065,7 +7066,7 @@
    "renames": [],
    "milestone": "FP3",
    "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/engine-tools.json",
@@ -7074,7 +7075,7 @@
    "renames": [],
    "milestone": "FP3",
    "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/operations.mjs",
@@ -7083,7 +7084,7 @@
    "renames": [],
    "milestone": "FP3",
    "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/package.json",
@@ -7092,7 +7093,7 @@
    "renames": [],
    "milestone": "FP3",
    "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/server.mjs",
@@ -7101,7 +7102,7 @@
    "renames": [],
    "milestone": "FP3",
    "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/test/fixtures.mjs",
@@ -7110,7 +7111,7 @@
    "renames": [],
    "milestone": "FP3",
    "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/test/operations.test.mjs",
@@ -7119,7 +7120,7 @@
    "renames": [],
    "milestone": "FP3",
    "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "containers/pdf-runner/test/run-tests.mjs",
@@ -7128,7 +7129,7 @@
    "renames": [],
    "milestone": "FP3",
    "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "crates/pagewell-web-bridge/Cargo.toml",
@@ -15101,7 +15102,7 @@
    "newPath": "tooling/engine-tools/build-allowlist.mjs",
    "renames": [],
    "milestone": "FP3",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tooling/eslint/index.js",

@@ -7,7 +7,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FP0 — the spec | ✅ done (FP-1 spec, FP-2 listing-ready) | #3, this PR |
 | FP1 — app skeleton | ✅ done 2026-12-05 (FP-3): Rust lane and `editor:build` green on main | #5 (eb5a0bb) |
 | FP2 — editor + import | ✅ done 2026-12-05 (FP-4): on stage the editor opened a drive document through core, saved v2, survived a stale save and restored v1; `pdf` registered and listed `available` ([run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) | #6, #7, this PR |
-| FP3 — jobs + tools through core | | |
+| FP3 — jobs + tools through core | in progress (FP-5): part 1, the runner image and its publishing, in review | FP-5 PR |
 | FP4 — e-sign on Fruit | | |
 | FP5 — live-session executor | | |
 | FP6 — app pages | | |
@@ -33,10 +33,6 @@ No Workers-and-D1-only baseline is supported by the software-factory skill (cirr
 - **Rust lane.** `rust.yml` runs fmt, clippy and test on the workspace, and `editor:build` (`tooling/editor/build.mjs`): the bridge for wasm32, wasm-bindgen, a raw/gzip/brotli report and a budget of 10,666,672 B brotli (Pagewell's measured first load, FP-G; any growth fails). Measured on this branch: `fruit_pdf_bridge_bg.wasm` 44,090,071 B raw, 10,664,052 B brotli, 2,620 B inside the budget. Publishing the bundle (Pagewell's `editor-artifacts` release) and `editor-e2e.yml` come with `apps/pdf-web` in FP2, `pdf-runner.yml` with the runner worker in FP3; their move-map rows stay `planned`.
 - **`fruit-host`.** `crates/fruit-pdf-bridge` depends on `fruit-host` from fruitwork/fruit-core by the tag `contracts-v0.1.0` (git dependency; `--locked`). `PdfHost` implements `HostBridge`: `open_bytes` checks for a PDF and resets the undo history, `automation` runs PdfCraft's tools through the executor (P1 `open_bytes`), and an edit marks the document dirty and raises `Dirty(true)`. `save` returns the bytes and clears it, and `brand` installs `Fruit PDF` (P2). Find, navigation and view state need the mounted editor and are declared unsupported until FP2.
 - **The move map** was regenerated with fruit-core's current rules (FC1 moved 11 rows: sign facade, e-signature docs, sign contracts) and the statuses of both repos' copies: FP1's 2031 rows are `moved`.
-
-## Inherited departures
-
-See `inherited-departures.md` and `inherited/IMPLEMENTATION-STATUS.md`.
 - **`fruit-host` is pinned by commit, not tag.** Cargo.lock pins fruit-core's commit, so FP1 built and merged without the `contracts-v0.1.0` tag; the tags still matter for the npm tarballs (WAITING W1 in fruit-core).
 
 ### FP2 — editor and import (FP-4)
@@ -50,3 +46,14 @@ See `inherited-departures.md` and `inherited/IMPLEMENTATION-STATUS.md`.
 - **Registration and the stage editor proof run in `app-register.yml`,** after CI on `main`: register on stage, check `GET /v1/apps` lists `pdf` as available, then `cloud-live.spec.mjs` (chromium) opens a drive document on stage through the console hand-off, saves version 2 and survives a stale save.
 - **Open with from core's drive does not hand over a session yet** (FC3 opens the app's editor without one); core's Open does, to this same origin. fruit-core FC6 (`fwa_` sessions) replaces both.
 - **The live signing spec waits for FP4** (`LIVE_SIGN=1` runs it): core answers 404 for envelopes until fruit-pdf's app worker serves them. The first stage run passed the other three live specs (drive, share link, two people in one document).
+
+### FP3 — jobs and tools through core (FP-5)
+
+- **Two parts again.** The runner worker pins an image the `pdf-runner` workflow publishes from `main` (`runner-artifacts` release), so the image lands first (part 1: `containers/pdf-runner`, `tooling/engine-tools`, `pdf-runner.yml`); part 2 brings `apps/pdf-runner-worker`, the manifest's runner and jobs catalog, and fruit-core binds `RUNNER_PDF`.
+- **The container speaks fruit-core's runner protocol.** Its headers are `x-fruit-run`, `x-fruit-outputs` and `x-fruit-pages` (`@fruit/contracts/runner`); the body layout and `{error: {code, message}}` were already the same. The extra request fields core sends (`protocol`, `app`, `instance`, `job`, `org`) are ignored by the container; the runner worker checks them.
+- **The engine-tool allowlist has one output.** Pagewell also generated it into `packages/contracts` for its jobs-worker and MCP; in Fruit the list belongs to the app and is published with its tool catalog (part 2).
+- **The sealed PDF names Fruit PDF** (`reason: "Completed with Fruit PDF e-sign"`, `contact: "Fruit PDF"`); the signing ID itself is new in FP4.
+
+## Inherited departures
+
+See `inherited-departures.md` and `inherited/IMPLEMENTATION-STATUS.md`.
