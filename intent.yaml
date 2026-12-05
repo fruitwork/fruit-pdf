@@ -3,7 +3,7 @@ kind: Intent
 
 metadata:
   name: fruit-pdf
-  description: Reusable Cloudflare-only multi-tenant SaaS starter (Workers, D1, KV)
+  description: Fruit PDF — the PDF app of Fruit.work (its own D1 and KV; identity, drive and billing are fruit-core's)
   namespace: sourceplane
 
 execution:
@@ -21,17 +21,9 @@ execution:
     # default branch, keeping the org-global catalog head fresh without an
     # explicit `--push-catalog`.
     autopushCatalog: true
-  # Lanes (orun ≥ v2.76.0): CI runs one GitHub job per LANE, not per orun job.
-  # Auto mode leaves a plan of up to 6 jobs as one lane per job and packs a
-  # bigger one into at most 6 lanes, keeping each environment on its own
-  # runners and every dependency chain (db-migrate → the workers that wait on
-  # it) inside one lane. web-console-next is isolated (component.yaml): its
-  # build is the longest and must not hold up a lane. Isolated lanes count
-  # against maxLanes, so a plan with the console packs everything else into
-  # one lane per environment; concurrency 6 keeps about as many jobs in
-  # flight as the 16 runners did, on 6 runner start-ups instead of 16. Every
-  # job still gets its own check run, named as before, so branch protection
-  # is unaffected.
+  # Lanes (orun ≥ v2.76.0): CI runs one GitHub job per lane; auto mode packs a plan
+  # into at most maxLanes lanes, each environment on its own runners and every
+  # dependency chain (cloudflare-d1 → db-migrate) inside one lane.
   lanes:
     mode: auto
     # The budget is the runner pool: a free GitHub plan starts 20 jobs at
@@ -64,16 +56,9 @@ compositions:
       cloudflare-domain: stack-tectonic
       db-migrate: stack-tectonic
 
-# The live preview (saas-parallel-baselining PB4): the one component orun.work's
-# Preview tab shows while a coding session works on the product. The console
-# alone, against the deployed stage API; its `spec.preview` says how it runs
-# (apps/web-console-next/component.yaml), and `orun preview` runs it.
-preview:
-  component: web-console-next
-
 discovery:
   roots:
-    - apps/
+    # apps/ (the app workers) returns with its first component in FP2.
     - infra/
     - packages/
     - tests/
@@ -128,18 +113,13 @@ environments:
         namespacePrefix: dev-
         owner: sourceplane
         repo: fruit-pdf
-        CONSOLE_CUSTOM_DOMAIN: ""
     policies:
       requireApproval: "false"
     env:
       BASE_DOMAIN: fruit.work
 
   stage:
-    description: The fleet, the API edge and the console, deployed on every merge to main before prod.
-    url: https://fruit-pdf-web-console-next-stage.fruitwork.workers.dev
-    links:
-      - { title: API, url: https://fruit-pdf-api-edge-stage.fruitwork.workers.dev }
-      - { title: Health, url: https://fruit-pdf-api-edge-stage.fruitwork.workers.dev/health }
+    description: The app's D1 and KV (and, from FP2, its workers), deployed on every merge to main before prod.
     activation:
       triggerRefs:
         - github-pull-request
@@ -151,7 +131,6 @@ environments:
         namespacePrefix: stg-
         owner: sourceplane
         repo: fruit-pdf
-        CONSOLE_CUSTOM_DOMAIN: stage.fruit.work
     policies:
       requireApproval: "false"
     env:
@@ -159,10 +138,6 @@ environments:
 
   prod:
     description: Where customers are. Deploys after stage converges on the same commit.
-    url: https://fruit-pdf-web-console-next-prod.fruitwork.workers.dev
-    links:
-      - { title: API, url: https://fruit-pdf-api-edge-prod.fruitwork.workers.dev }
-      - { title: Health, url: https://fruit-pdf-api-edge-prod.fruitwork.workers.dev/health }
     activation:
       triggerRefs:
         - github-pull-request
@@ -177,7 +152,6 @@ environments:
         namespacePrefix: prod-
         owner: sourceplane
         repo: fruit-pdf
-        CONSOLE_CUSTOM_DOMAIN: prod.fruit.work
     policies:
       requireApproval: "false"
     env:
