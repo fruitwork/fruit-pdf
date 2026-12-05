@@ -315,7 +315,7 @@ test("Print makes a print-ready PDF of the open version on the server and opens 
   await expect.poll(() => jobs.fileFetched, { timeout: 30_000 }).toBe(true);
   await expect.poll(() => page.evaluate(() => window.fruitPdf.lastPrint ?? ""), { timeout: 30_000 }).toMatch(/^blob:/);
   expect(tab).toBeTruthy();
-  expect(jobs.created).toEqual([{ operation: "print", documentIds: [DOC], version: 1 }]);
+  expect(jobs.created).toEqual([{ app: "pdf", operation: "print", documentIds: [DOC], version: 1 }]);
   expect(jobs.polls).toBeGreaterThanOrEqual(2);
 });
 
@@ -352,7 +352,7 @@ test("Split asks how many pages, runs a split job on the open version and says w
   page.once("dialog", (d) => d.accept("1"));
   await page.locator("#split").click();
   await expect(page.locator("#status")).toContainText("Split into 2 documents", { timeout: 30_000 });
-  expect(seen.created).toEqual([{ operation: "split", documentIds: [DOC], version: 1, options: { every: 1 } }]);
+  expect(seen.created).toEqual([{ app: "pdf", operation: "split", documentIds: [DOC], version: 1, options: { every: 1 } }]);
   expect(await page.evaluate(() => window.fruitPdf.lastSplit.length)).toBe(2);
 });
 
@@ -374,7 +374,7 @@ test("the editor renews its token and uses the new one from then on", async ({ c
   const drive = await fakeDrive(context);
   const renewals = [];
   const NEW = "fwa_" + "b".repeat(64);
-  await context.route(`${API}/v1/auth/editor-tokens/renew`, async (route) => {
+  await context.route(`${API}/v1/auth/app-tokens/renew`, async (route) => {
     const req = route.request();
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors(req) });
     renewals.push(req.headers()["authorization"]);

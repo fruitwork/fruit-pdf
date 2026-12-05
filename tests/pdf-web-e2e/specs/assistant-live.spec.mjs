@@ -43,7 +43,7 @@ async function open(page, { form = false } = {}) {
   expect(up.status).toBe(201);
   const doc = (await data(up)).document;
   // The editor gets what the console's Open hands it: a token for this one document (PW-51).
-  const editor = (await data(await call(token, "POST", "/v1/auth/editor-tokens", { json: { orgId, documentId: doc.id } }))).token;
+  const editor = (await data(await call(token, "POST", "/v1/auth/app-tokens", { json: { appId: "pdf", orgId, documentId: doc.id } }))).token;
   expect(editor).toMatch(/^fwa_/);
   await page.addInitScript(([apiBase, org, t]) => sessionStorage.setItem("fruit-pdf.session", JSON.stringify({ token: t, apiBase, orgId: org })), [API, orgId, editor]);
   await page.goto(`/edit/${doc.id}?org=${orgId}`);

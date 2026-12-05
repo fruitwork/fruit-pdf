@@ -16,6 +16,8 @@ const API = meta("fruit-api");
 /** The console origins this editor pairs with (space-separated in the page). */
 const CONSOLES = meta("fruit-console").split(/\s+/).filter(Boolean);
 const KEY = "fruit-pdf.session";
+/** This app's id in Fruit.work's registry: its jobs name it, and its `fwa_` token is scoped to it (core FC6). */
+const APP_ID = "pdf";
 const DOC_ID = /^doc_[0-9a-f]{32}$/;
 const ORG_ID = /^org_[0-9a-f]{32}$/;
 const HANDOFF_WAIT_MS = 15_000;
@@ -155,12 +157,12 @@ function copyName(name) {
 export const RENEW_EVERY_MS = 2 * 60 * 60 * 1000;
 
 /**
- * Renew this tab's editor token (PW-91): a fresh one for the same document replaces it in place,
+ * Renew this tab's app token (PW-91; core FC6: `/v1/auth/app-tokens/renew`): a fresh one for the same document replaces it in place,
  * here and in sessionStorage, so the tab keeps working past 8 hours without going back to the
  * console. A 401 means the token or its session has ended: nothing more to do here.
  */
 export async function renewToken(session, fetchImpl = fetch) {
-  const res = await fetchImpl(`${API}/v1/auth/editor-tokens/renew`, { method: "POST", headers: { authorization: `Bearer ${session.token}` } });
+  const res = await fetchImpl(`${API}/v1/auth/app-tokens/renew`, { method: "POST", headers: { authorization: `Bearer ${session.token}` } });
   if (!res.ok) return false;
   const body = await res.json().catch(() => null);
   const token = body?.data?.token;
@@ -349,7 +351,7 @@ export async function openFromDrive({ docId, say, openBytes, automation, leave }
     say(`Splitting every ${every} page${every === 1 ? "" : "s"}…`);
     const jobsBase = `${API}/v1/organizations/${session.orgId}/jobs`;
     const auth = { authorization: `Bearer ${session.token}` };
-    const started = await fetch(jobsBase, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ operation: "split", documentIds: [docId], version: base, options: { every } }) });
+    const started = await fetch(jobsBase, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ app: APP_ID, operation: "split", documentIds: [docId], version: base, options: { every } }) });
     if (!started.ok) {
       let code = "";
       try {
@@ -382,7 +384,7 @@ export async function openFromDrive({ docId, say, openBytes, automation, leave }
     say("Preparing the print-ready PDF…");
     const jobsBase = `${API}/v1/organizations/${session.orgId}/jobs`;
     const auth = { authorization: `Bearer ${session.token}` };
-    const started = await fetch(jobsBase, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ operation: "print", documentIds: [docId], version: base }) });
+    const started = await fetch(jobsBase, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ app: APP_ID, operation: "print", documentIds: [docId], version: base }) });
     if (!started.ok) {
       tab?.close();
       let code = "";
