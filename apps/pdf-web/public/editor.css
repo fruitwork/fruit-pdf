@@ -1,0 +1,110 @@
+:root {
+  --bg: #f6f6f4; --fg: #1d1d1b; --muted: #6b6b66; --line: #dcdcd6; --accent: #2f5bd3; --button: #ffffff;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #18181a; --fg: #ececea; --muted: #a2a29c; --line: #34343a; --accent: #7fa0ff; --button: #232327; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); text-decoration: none; font-weight: 600; }
+.actions { display: flex; gap: 8px; }
+.button { border: 1px solid var(--line); background: var(--button); color: var(--fg); padding: 5px 12px; border-radius: 6px; font: inherit; cursor: pointer; }
+.button:disabled { opacity: .5; cursor: default; }
+.button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#status { margin-left: auto; color: var(--muted); }
+#status.error { color: #c2362b; }
+.work { flex: 1; min-height: 0; display: flex; }
+.stage { flex: 1; min-height: 0; min-width: 0; position: relative; }
+#editor { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); max-width: 28rem; padding: 18px 20px; }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+dialog h2 { margin: 0 0 8px; font-size: 16px; }
+dialog p { margin: 0 0 14px; color: var(--muted); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+dialog input[type="password"] { width: 100%; box-sizing: border-box; margin: 0 0 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; }
+.link-list { list-style: none; margin: 0 0 14px; padding: 0; max-height: 50vh; overflow-y: auto; }
+.link-list li + li { border-top: 1px solid var(--line); }
+.link-list button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 8px 4px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-list button:hover, .link-list button:focus-visible { background: var(--line); }
+
+/* Review side panel (PW5) */
+.side { width: 320px; max-width: 45vw; border-left: 1px solid var(--line); overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.side[hidden] { display: none; }
+.muted { color: var(--muted); margin: 0; font-size: 13px; }
+.lease { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.lease[hidden] { display: none; }
+.comment-form { display: grid; gap: 6px; }
+.mention-list { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); display: grid; gap: 2px; }
+.mention-list[hidden] { display: none; }
+.mention-list button { width: 100%; text-align: left; padding: 4px 6px; border: 0; border-radius: 4px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+.mention-list button:hover, .mention-list button:focus-visible, .mention-list li:first-child button { background: var(--line); }
+.comment-form input, .comment-form textarea, .thread textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; }
+.threads { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.thread { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.thread.resolved, .thread.outdated { opacity: .7; }
+.thread header { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.comment { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment .who { font-size: 12px; color: var(--muted); display: block; }
+.thread .row { display: flex; gap: 6px; margin-top: 6px; }
+/* Ask (PW8) */
+.small { font-size: 12px; }
+.ask-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 4px; }
+.ask-q { font-weight: 600; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask-a { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.cite { font: inherit; font-size: 11px; line-height: 1; padding: 2px 5px; margin: 0 1px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: inherit; cursor: pointer; vertical-align: super; }
+.cite:focus-visible { outline: 2px solid; }
+.ask-preview { display: grid; gap: 6px; }
+.ask-quote { margin: 0; overflow-wrap: anywhere; }
+.ask-page { position: relative; border: 1px solid var(--line); }
+.ask-page img { display: block; width: 100%; height: auto; }
+.ask-mark { position: absolute; background: rgba(255, 213, 0, 0.45); outline: 2px solid rgba(230, 160, 0, 0.9); pointer-events: none; }
+.error { color: #c0392b; margin: 0; }
+/* Spaces (PW10) */
+.space-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.space-docs button { width: 100%; text-align: left; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.space-docs button[aria-current="true"] { border-color: currentColor; font-weight: 600; }
+/* Edit by chat (PW9) */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tabs button { font: inherit; background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 10px; color: inherit; cursor: pointer; }
+.tabs button[aria-selected="true"] { border-bottom-color: currentColor; font-weight: 600; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.steps li { overflow-wrap: anywhere; white-space: pre-wrap; }
+.steps .you { font-weight: 600; }
+.steps .assistant { line-height: 1.5; }
+.step { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: grid; gap: 4px; }
+.step p { margin: 0; }
+.step.confirm { border-color: #e6a000; }
+.step.undone p { text-decoration: line-through; opacity: 0.7; }
+.step.failed { border-color: #c0392b; }
+.step-actions { display: flex; gap: 6px; align-items: center; }
+.undo-step { justify-self: start; }
+@media (max-width: 720px) { .work { flex-direction: column; } .side { width: auto; max-width: none; border-left: 0; border-top: 1px solid var(--line); max-height: 45vh; } }
+
+/* Signing page (PW6) */
+.sign-title { margin: 0; font-size: 16px; }
+.sign-message { margin: 0; white-space: pre-wrap; border-left: 3px solid var(--line); padding-left: 10px; }
+.sign-step { display: grid; gap: 8px; }
+.sign-step input[type="text"], .sign-step input[inputmode="numeric"], .sign-step textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; }
+.sign-field { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.sign-field header { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.sign-tabs { display: flex; gap: 6px; }
+.sign-tabs .button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.sign-pad { width: 100%; height: 120px; border: 1px dashed var(--line); border-radius: 6px; background: #fff; touch-action: none; }
+.sign-typed { font: italic 26px/1.2 "Segoe Script", "Brush Script MT", cursive; padding: 4px 0; overflow-wrap: anywhere; }
+.sign-consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.sign-docs { display: flex; flex-wrap: wrap; gap: 6px; }
+.sign-done { font-size: 15px; }
+#sign:not([hidden]) { width: 360px; }
+@media (max-width: 720px) { #sign:not([hidden]) { width: auto; max-height: 60vh; } }
+
+/* While the editor loads (PW-116): the first page and the download's progress, over the canvas. */
+.stage { position: relative; }
+.boot { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; pointer-events: none; }
+.boot[hidden] { display: none; }
+.boot-page { max-width: min(320px, 80%); max-height: 70vh; box-shadow: 0 2px 12px rgb(0 0 0 / 0.25); background: #fff; }
+.boot-progress { width: min(320px, 80vw); }

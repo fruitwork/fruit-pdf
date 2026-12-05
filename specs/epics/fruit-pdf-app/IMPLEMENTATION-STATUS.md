@@ -6,7 +6,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 |---|---|---|
 | FP0 — the spec | ✅ done (FP-1 spec, FP-2 listing-ready) | #3, this PR |
 | FP1 — app skeleton | ✅ done 2026-12-05 (FP-3): Rust lane and `editor:build` green on main | #5 (eb5a0bb) |
-| FP2 — editor + import | in progress (FP-4): part 1, the editor bundle's publishing, in review | FP-4 PR |
+| FP2 — editor + import | in review (FP-4): part 1 (bundle publishing) merged; part 2 (pdf-web, manifest, registration) in review | #6, FP-4 part 2 PR |
 | FP3 — jobs + tools through core | | |
 | FP4 — e-sign on Fruit | | |
 | FP5 — live-session executor | | |
@@ -43,4 +43,9 @@ See `inherited-departures.md` and `inherited/IMPLEMENTATION-STATUS.md`.
 
 - **Two parts.** pdf-web serves a bundle the Rust lane publishes from `main` and pins by sha256, so the publishing lands first (part 1: `tooling/editor/artifact.mjs` `hash`/`pack`, and the `rust` wasm job uploads `editor-<sourceHash>.tar.gz` to this repository's rolling `editor-artifacts` release). Part 2 imports `apps/pdf-web` pinned to that asset, the manifest and its registration.
 - **The pack step lives in `tooling/editor`,** beside `build.mjs`, not in the app as Pagewell had it: the Rust lane runs it before any app exists, and pdf-web's build imports `sourceHash` from it.
-- **The runner and the sign module follow the move map,** not the plan's FP2 line: `containers/pdf-runner` comes with part 2; `pdf-runner-worker` lands in FP3, behind fruit-core's generic jobs-worker (FC4); the sign module in FP4.
+- **The runner and the sign module follow the move map,** not the plan's FP2 line: `containers/pdf-runner` moves to FP3 with `pdf-runner-worker` (and Pagewell's `pdf-runner.yml`), behind fruit-core's generic jobs-worker (FC4); the sign module in FP4. The editor's signing page and request-signature dialog are imported but answer that signing is unavailable until FP4.
+- **pdf-web pairs with fruit-core by host name.** The worker derives core's API (`fruit-core-api-edge-<env>`) and console origins (`fruit-core-web-console-next-<env>` and `<env>.fruit.work`) from its own `fruit-pdf-web-<env>` name; the page accepts the hand-off from any of those origins (Pagewell had one). Messages, headers and storage keys use core's names (`fruit-core:hello`/`fruit-core:session`, `x-fruit-core-*`) and the page API is `window.fruitPdf`.
+- **A pin may only name this repository's release** (`checkPin`, tested): the first part-2 pin is the bundle part 1 published from `main`.
+- **The manifest declares no binding yet.** Core marks an app unavailable when a declared worker is not bound, so `bindings.app`, `bindings.runner`, `jobs` and `tools` join with their workers (FP3, FP4); `routes.pages` with the app pages (FP6). Local validation is a shape check until `@fruit/contracts` is released (fruit-core W1); core validates in full on registration.
+- **Registration and the stage editor proof run in `app-register.yml`,** after CI on `main`: register on stage, check `GET /v1/apps` lists `pdf` as available, then `cloud-live.spec.mjs` (chromium) opens a drive document on stage through the console hand-off, saves version 2 and survives a stale save.
+- **Open with from core's drive does not hand over a session yet** (FC3 opens the app's editor without one); core's Open does, to this same origin. fruit-core FC6 (`fwa_` sessions) replaces both.

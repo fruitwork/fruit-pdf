@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fruit PDF editor</title>
+  <meta name="description" content="Edit a PDF in your browser with Fruit PDF.">
+  <meta name="fruit-api" content="__API_ORIGIN__">
+  <meta name="fruit-console" content="__CONSOLE_ORIGIN__">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/editor.css">
+  <link rel="modulepreload" href="/pkg/__PKG__/fruit_pdf_bridge.js">
+  <script type="module" src="/editor.js" data-pkg="__PKG__" data-wasm-bytes="__WASM_BYTES__"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/edit/local" aria-label="Fruit PDF">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 13h8M9 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Fruit PDF</span>
+    </a>
+    <div class="actions">
+      <label class="button" id="open-label">Open PDF<input id="open" type="file" accept="application/pdf,.pdf" hidden></label>
+      <button class="button" id="save" type="button" disabled>Save</button>
+      <button class="button" id="undo" type="button" disabled title="Undo the last assistant edit">Undo</button>
+      <button class="button" id="download" type="button" hidden>Download</button>
+      <button class="button" id="link-other" type="button" hidden title="Open another document from the shared folder">Other documents…</button>
+      <button class="button" id="print" type="button" hidden title="A print-ready PDF, made on the server, opens in a new tab">Print</button>
+      <button class="button" id="split" type="button" hidden title="Cut this version into several documents, every N pages, beside it in your drive">Split</button>
+      <button class="button" id="comments-toggle" type="button" hidden aria-controls="side" aria-expanded="true">Comments</button>
+      <button class="button" id="ask-toggle" type="button" hidden aria-controls="ask" aria-expanded="false">Assistant</button>
+    </div>
+    <output id="status" role="status" aria-live="polite">Loading the editor…</output>
+  </header>
+  <div class="work">
+    <main class="stage">
+      <canvas id="editor" tabindex="0" aria-label="PDF editor"></canvas>
+      <!-- While the editor loads (PW-116): the document's first page, if it has a thumbnail, and how far along the download is. -->
+      <div id="boot" class="boot" aria-hidden="true">
+        <img id="boot-page" class="boot-page" alt="" hidden>
+        <progress id="boot-progress" class="boot-progress" max="100"></progress>
+      </div>
+    </main>
+    <aside id="space" class="side" hidden aria-label="Space">
+      <h2 id="space-name" class="sign-title"></h2>
+      <p id="space-from" class="muted"></p>
+      <p id="space-summary" class="sign-message" hidden></p>
+      <ul id="space-docs" class="space-docs" aria-label="Documents"></ul>
+      <form id="space-form" class="comment-form">
+        <label for="space-question">Ask about these documents</label>
+        <textarea id="space-question" rows="2" maxlength="2000" required></textarea>
+        <input id="space-visitor" type="text" maxlength="100" placeholder="Your name (optional, shown to the owner)" aria-label="Your name (optional)">
+        <button class="button primary" type="submit">Ask</button>
+      </form>
+      <p class="muted small">Answers come only from these documents, with the pages they used. The owner sees which documents you open and which pages answers cite, not what you ask.</p>
+      <div id="space-preview" class="ask-preview" hidden aria-live="polite"></div>
+      <ul id="space-log" class="threads" aria-label="Answers"></ul>
+    </aside>
+    <aside id="sign" class="side" hidden aria-label="Sign">
+      <h2 id="sign-title" class="sign-title"></h2>
+      <p id="sign-from" class="muted"></p>
+      <p id="sign-message" class="sign-message" hidden></p>
+      <div id="sign-body"></div>
+      <p class="muted">A simple electronic signature with an audit trail. Fruit PDF records each step, and seals the finished PDF with a digital signature.</p>
+    </aside>
+    <aside id="ask" class="side" hidden aria-label="Assistant">
+      <div class="tabs" role="tablist" aria-label="Assistant">
+        <button type="button" role="tab" id="tab-ask" aria-selected="true" aria-controls="ask-pane">Ask</button>
+        <button type="button" role="tab" id="tab-edit" aria-selected="false" aria-controls="edit-pane">Edit</button>
+      </div>
+      <section id="edit-pane" role="tabpanel" aria-labelledby="tab-edit" hidden>
+        <form id="edit-form" class="comment-form">
+          <label for="edit-request">Tell the assistant what to change</label>
+          <textarea id="edit-request" rows="2" maxlength="2000" placeholder="Rotate page 2, then move page 4 to the front" required></textarea>
+          <button class="button primary" type="submit">Go</button>
+        </form>
+        <p class="muted small">Each change can be undone. Deleting pages, applying redactions and sending for signature ask you first. Nothing is saved until you save.</p>
+        <ul id="edit-log" class="steps" aria-label="Assistant steps" aria-live="polite"></ul>
+      </section>
+      <section id="ask-pane" role="tabpanel" aria-labelledby="tab-ask">
+      <form id="ask-form" class="comment-form">
+        <label for="ask-question">Ask about this document</label>
+        <textarea id="ask-question" rows="2" maxlength="2000" placeholder="What is the total due?" required></textarea>
+        <button class="button primary" type="submit">Ask</button>
+      </form>
+      <p class="muted small">Answers come only from this document's text, with the pages they used. Check what matters.</p>
+      <div id="ask-preview" class="ask-preview" hidden aria-live="polite"></div>
+      <ul id="ask-log" class="threads" aria-label="Answers"></ul>
+      </section>
+    </aside>
+    <aside id="side" class="side" hidden aria-label="Review">
+      <p id="presence" class="muted"></p>
+      <div id="lease" class="lease" hidden></div>
+      <div id="newer" class="lease" hidden><span id="newer-text"></span> <button class="button" id="newer-reload" type="button">Reload</button></div>
+      <form id="comment-form" class="comment-form">
+        <label for="comment-page">New comment on page</label>
+        <input id="comment-page" type="number" min="1" value="1" required>
+        <input id="comment-quote" type="text" maxlength="500" placeholder="Words it is about (optional)" aria-label="Words the comment is about">
+        <textarea id="comment-body" rows="3" maxlength="10000" placeholder="Write a comment. Type @ to mention someone with access." required aria-label="Comment"></textarea>
+        <button class="button primary" type="submit">Comment</button>
+      </form>
+      <ul id="threads" class="threads" aria-label="Comments"></ul>
+    </aside>
+  </div>
+  <dialog id="conflict" aria-labelledby="conflict-title">
+    <form method="dialog">
+      <h2 id="conflict-title">Someone saved a newer version</h2>
+      <p id="conflict-text">Version <span id="conflict-version"></span> was saved while you were editing. Your changes are still here.</p>
+      <div class="dialog-actions">
+        <button class="button" value="copy" type="submit">Save as a copy</button>
+        <button class="button" value="reload" type="submit">Reload, discarding my changes</button>
+        <button class="button" value="cancel" type="submit">Keep editing</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="link-password" aria-labelledby="link-password-title">
+    <form method="dialog">
+      <h2 id="link-password-title">This link has a password</h2>
+      <p id="link-password-text">Enter the password the person who shared it gave you.</p>
+      <input id="link-password-input" type="password" autocomplete="off" aria-label="Link password" required minlength="1" maxlength="200">
+      <div class="dialog-actions">
+        <button class="button" value="ok" type="submit">Open</button>
+        <button class="button" value="cancel" type="submit" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="link-folder" aria-labelledby="link-folder-title">
+    <form method="dialog">
+      <h2 id="link-folder-title">Shared folder</h2>
+      <p id="link-folder-path"></p>
+      <ul id="link-folder-list" class="link-list"></ul>
+      <div class="dialog-actions">
+        <button class="button" value="cancel" type="submit">Close</button>
+      </div>
+    </form>
+  </dialog>
+  <noscript>The Fruit PDF editor needs JavaScript and WebAssembly.</noscript>
+</body>
+</html>

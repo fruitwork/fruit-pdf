@@ -1648,7 +1648,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/component.yaml",
@@ -1658,7 +1658,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/docs/overview.md",
@@ -1668,7 +1668,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/docs/runbook.md",
@@ -1678,7 +1678,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/editor-artifact.pin.json",
@@ -1688,7 +1688,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/package.json",
@@ -1698,7 +1698,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/ask.js",
@@ -1708,7 +1708,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/assistant.js",
@@ -1718,7 +1718,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/cloud.js",
@@ -1728,7 +1728,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/editor.css",
@@ -1738,7 +1738,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/editor.html",
@@ -1748,7 +1748,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/editor.js",
@@ -1758,7 +1758,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/favicon.svg",
@@ -1768,7 +1768,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/review.js",
@@ -1778,7 +1778,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/signing.js",
@@ -1788,7 +1788,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/public/space.js",
@@ -1798,7 +1798,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/scripts/editor-artifact.mjs",
@@ -1808,7 +1808,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/scripts/fixture.mjs",
@@ -1818,7 +1818,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/scripts/fixture.test.mjs",
@@ -1828,7 +1828,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/src/worker.ts",
@@ -1838,7 +1838,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/tsconfig.json",
@@ -1848,7 +1848,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/editor-web/wrangler.jsonc",
@@ -1858,7 +1858,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "apps/events-worker/component.yaml",
@@ -7063,8 +7063,8 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/Dockerfile",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
    "status": "planned"
   },
   {
@@ -7072,8 +7072,8 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/engine-tools.json",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
    "status": "planned"
   },
   {
@@ -7081,8 +7081,8 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/operations.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
    "status": "planned"
   },
   {
@@ -7090,8 +7090,8 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/package.json",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
    "status": "planned"
   },
   {
@@ -7099,8 +7099,8 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/server.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
    "status": "planned"
   },
   {
@@ -7108,8 +7108,8 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/test/fixtures.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
    "status": "planned"
   },
   {
@@ -7117,8 +7117,8 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/test/operations.test.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
    "status": "planned"
   },
   {
@@ -7126,8 +7126,8 @@
    "dest": "pdf",
    "newPath": "containers/pdf-runner/test/run-tests.mjs",
    "renames": [],
-   "milestone": "FP2",
-   "note": "image recipe unchanged",
+   "milestone": "FP3",
+   "note": "image recipe unchanged; lands with pdf-runner-worker (FP3)",
    "status": "planned"
   },
   {
@@ -12928,7 +12928,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/package.json",
@@ -12938,7 +12938,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/playwright.config.mjs",
@@ -12948,7 +12948,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/ask-live.spec.mjs",
@@ -12958,7 +12958,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/assistant-live.spec.mjs",
@@ -12968,7 +12968,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/cloud-live.spec.mjs",
@@ -12978,7 +12978,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/cloud.spec.mjs",
@@ -12988,7 +12988,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/editor.spec.mjs",
@@ -12998,7 +12998,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/engine.spec.mjs",
@@ -13008,7 +13008,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/mcp-live.spec.mjs",
@@ -13018,7 +13018,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/specs/spaces-live.spec.mjs",
@@ -13028,7 +13028,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/editor-e2e/summarize.mjs",
@@ -13038,7 +13038,7 @@
     "path"
    ],
    "milestone": "FP2",
-   "status": "planned"
+   "status": "moved"
   },
   {
    "path": "tests/events-worker/eslint.config.js",

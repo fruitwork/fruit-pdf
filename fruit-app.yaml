@@ -1,0 +1,26 @@
+# Fruit PDF's app manifest: what fruit-core shows and runs for this app (design §2.3).
+# tooling/app/register.mjs validates it and PUTs it to core's registry with this repository's
+# GitHub Actions identity (.github/workflows/app-register.yml), after each deploy on main.
+#
+# It grows with the app: the runner and its jobs catalog join in FP3 (bindings.runner,
+# jobs.operations, tools), the app worker and the Envelopes/Tools pages in FP4/FP6
+# (bindings.app, routes.pages). A binding core cannot find marks the app unavailable, so none is
+# declared before its worker exists.
+manifestVersion: 1
+id: pdf
+name: Fruit PDF
+fruit:
+  icon: "🍑"
+  color: "#e11d48"
+fileTypes:
+  - mime: application/pdf
+    extensions: [pdf]
+    opens: true
+    preview: thumbnail
+routes:
+  editor: "https://fruit-pdf-web-{env}.fruitwork.workers.dev/edit/{docId}?org={orgId}"
+  pages: []
+bindings: {}
+permissions:
+  - files.read
+  - files.write
