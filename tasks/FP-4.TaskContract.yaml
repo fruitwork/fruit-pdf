@@ -1,0 +1,25 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FP-4
+  title: "FP2: editor and import"
+spec:
+  goal: "Fruit PDF's editor (apps/pdf-web, from Pagewell's editor-web) serves the published wasm bundle, opens a drive document through fruit-core with the console's editor hand-off, edits it and saves a new version; its manifest (fruit-app.yaml) is validated and registered with core on deploy."
+  affects:
+    - "apps/**"
+    - "containers/**"
+    - "tests/**"
+    - "tooling/**"
+    - ".github/workflows/**"
+    - "fruit-app.yaml"
+    - "package.json"
+    - "pnpm-workspace.yaml"
+    - "pnpm-lock.yaml"
+    - "specs/epics/fruit-pdf-app/**"
+    - "tasks/**"
+    - "ai/context/fruit-pdf-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "on stage the editor opens a drive document through core, edits it and saves a new version"
+    - "the manifest shows in core's launcher; the editor bundle stays within 10,666,672 B brotli"
+  gates: []

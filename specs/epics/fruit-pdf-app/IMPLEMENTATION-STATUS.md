@@ -5,8 +5,8 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | Milestone | State | PR |
 |---|---|---|
 | FP0 — the spec | ✅ done (FP-1 spec, FP-2 listing-ready) | #3, this PR |
-| FP1 — app skeleton | in review (FP-3); merges once fruit-core's `contracts-v0.1.0` tag exists (WAITING W1) | this PR |
-| FP2 — editor + import | | |
+| FP1 — app skeleton | ✅ done 2026-12-05 (FP-3): Rust lane and `editor:build` green on main | #5 (eb5a0bb) |
+| FP2 — editor + import | in progress (FP-4): part 1, the editor bundle's publishing, in review | FP-4 PR |
 | FP3 — jobs + tools through core | | |
 | FP4 — e-sign on Fruit | | |
 | FP5 — live-session executor | | |
@@ -37,3 +37,10 @@ No Workers-and-D1-only baseline is supported by the software-factory skill (cirr
 ## Inherited departures
 
 See `inherited-departures.md` and `inherited/IMPLEMENTATION-STATUS.md`.
+- **`fruit-host` is pinned by commit, not tag.** Cargo.lock pins fruit-core's commit, so FP1 built and merged without the `contracts-v0.1.0` tag; the tags still matter for the npm tarballs (WAITING W1 in fruit-core).
+
+### FP2 — editor and import (FP-4)
+
+- **Two parts.** pdf-web serves a bundle the Rust lane publishes from `main` and pins by sha256, so the publishing lands first (part 1: `tooling/editor/artifact.mjs` `hash`/`pack`, and the `rust` wasm job uploads `editor-<sourceHash>.tar.gz` to this repository's rolling `editor-artifacts` release). Part 2 imports `apps/pdf-web` pinned to that asset, the manifest and its registration.
+- **The pack step lives in `tooling/editor`,** beside `build.mjs`, not in the app as Pagewell had it: the Rust lane runs it before any app exists, and pdf-web's build imports `sourceHash` from it.
+- **The runner and the sign module follow the move map,** not the plan's FP2 line: `containers/pdf-runner` comes with part 2; `pdf-runner-worker` lands in FP3, behind fruit-core's generic jobs-worker (FC4); the sign module in FP4.

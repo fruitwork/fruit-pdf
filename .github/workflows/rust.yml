@@ -1,7 +1,7 @@
 # Fruit PDF's Rust lane: the product crates (crates/fruit-pdf-*) against the vendored PdfCraft,
 # and the editor bundle's budget. Separate from ci.yml (orun's plan and convergence), which owns
-# deployment. Publishing the editor bundle (Pagewell's editor-artifacts release) returns with
-# apps/pdf-web in FP2; editor-e2e with it, pdf-runner with the runner worker in FP3.
+# deployment. On main the wasm job publishes the editor bundle to this repository's rolling
+# `editor-artifacts` release (FP2), which apps/pdf-web pins; pdf-runner returns with FP3.
 name: rust
 
 on:
@@ -66,6 +66,9 @@ jobs:
     name: editor:build (wasm + budget)
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      # Publishes the editor bundle to the `editor-artifacts` release (main and dispatch only).
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain (rust-toolchain.toml)
@@ -88,3 +91,29 @@ jobs:
           name: fruit-pdf-editor-wasm
           path: dist/editor
           retention-days: 7
+      - name: artifact.mjs tests
+        run: node --test tooling/editor/artifact.test.mjs
+      - name: Pack the editor bundle
+        id: pack
+        run: |
+          node tooling/editor/artifact.mjs pack --in dist/editor --out dist/packed | tee pack.log
+          echo "json=$(tail -1 pack.log)" >> "$GITHUB_OUTPUT"
+          { echo; echo '### Packed bundle'; echo; echo '```'; cat pack.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # Content-addressed on one rolling release: an asset is only ever the build of the sources
+      # its name hashes, so publishing is skip-if-present. apps/pdf-web pins the asset.
+      - name: Publish the editor bundle
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ fromJSON(steps.pack.outputs.json).asset }}
+        run: |
+          gh release view editor-artifacts >/dev/null 2>&1 || \
+            gh release create editor-artifacts --prerelease --title "Editor bundles" \
+              --notes "Prebuilt Fruit PDF editor bundles (crates/fruit-pdf-bridge), named by the hash of the Rust sources. apps/pdf-web pins one by sha256."
+          if gh release view editor-artifacts --json assets -q '.assets[].name' | grep -qx "$ASSET"; then
+            echo "$ASSET is already published"
+          else
+            gh release upload editor-artifacts "dist/packed/$ASSET" "dist/packed/$ASSET.sha256"
+          fi
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/editor-artifacts/$ASSET"
+          { echo; echo "Published: $url"; } >> "$GITHUB_STEP_SUMMARY"
