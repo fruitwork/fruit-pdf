@@ -58,7 +58,7 @@ compositions:
 
 discovery:
   roots:
-    # apps/ (the app workers) returns with its first component in FP2.
+    - apps/
     - infra/
     - packages/
     - tests/
@@ -119,7 +119,7 @@ environments:
       BASE_DOMAIN: fruit.work
 
   stage:
-    description: The app's D1 and KV (and, from FP2, its workers), deployed on every merge to main before prod.
+    description: The app's D1, KV and workers, deployed on every merge to main before prod.
     activation:
       triggerRefs:
         - github-pull-request
