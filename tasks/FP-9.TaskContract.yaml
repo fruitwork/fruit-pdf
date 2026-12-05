@@ -1,0 +1,18 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FP-9
+  title: "FP7: parity certification"
+spec:
+  goal: "Every Pagewell suite passes against Fruit stage with the same or better counts (sign 43, mcp 51, mcp-jobs 24, jobs 22, ai-eval ≥ 90%, drive 44, sharing 47, review 30, mcp-conformance 6, load 10, prod-smoke 13), with run links in IMPLEMENTATION-STATUS, and every feature-matrix row is verified on Fruit or deferred with Pagewell's reason."
+  affects:
+    - "specs/epics/fruit-pdf-app/**"
+    - "tasks/**"
+    - "ai/context/**"
+    - "WAITING.md"
+    - "tests/**"
+    - "tooling/**"
+  doneWhen:
+    - "the parity report, with run links, is in IMPLEMENTATION-STATUS.md"
+    - "every feature-matrix row is verified on Fruit or deferred with Pagewell's reason"
+  gates: []

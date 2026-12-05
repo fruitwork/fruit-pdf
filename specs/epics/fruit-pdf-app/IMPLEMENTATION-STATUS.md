@@ -9,9 +9,9 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FP2 — editor + import | ✅ done 2026-12-05 (FP-4): on stage the editor opened a drive document through core, saved v2, survived a stale save and restored v1; `pdf` registered and listed `available` ([run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) | #6, #7, this PR |
 | FP3 — jobs + tools through core | in progress (FP-5): #9 the runner image, #10 `pdf-runner-worker` (verify only until WAITING W4), #11 the tool catalog on pdf-web; #12 the editor on core's app tokens (FC6) | #9–#12 |
 | FP4 — e-sign on Fruit | | |
-| FP5 — live-session executor | ✅ done 2026-12-05 (FP-7): the editor offers the catalog's tools to the person's agents through core's DocRoom relay (fruitwork/fruit-core#16, #17); reads run at once, changes are cards with Undo, removals ask first; `app-register` with `session-live` green on main (b34bce1); two `cloud.spec` races fixed in the follow-up | #13, this PR |
+| FP5 — live-session executor | ✅ done 2026-12-05 (FP-7): the editor offers the catalog's tools to the person's agents through core's DocRoom relay (fruitwork/fruit-core#16, #17); reads run at once, changes are cards with Undo, removals ask first; `app-register` with `session-live` green on main (b34bce1); two `cloud.spec` races fixed in the follow-up | #13, #14 |
 | FP6 — app pages | | |
-| FP7 — parity | | |
+| FP7 — parity | in progress (FP-9): the core half is at parity on Fruit stage — drive 44/44, sharing 47/47, review 30/30, mcp 62 (Pagewell 51, more tools), mcp-conformance 6/6, ai-eval 30/30, spaces 24, load 10/10, prod-smoke 13/13 on prod and stage ([apps-stage](https://github.com/fruitwork/fruit-core/actions/runs/47519436933)); sign 43, mcp-jobs 24 and jobs 22 wait for FP3/FP4 (WAITING W4) | this PR |
 | FP8 — prod + close | | |
 
 ## Parity report

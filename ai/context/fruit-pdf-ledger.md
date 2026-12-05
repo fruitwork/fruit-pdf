@@ -41,7 +41,8 @@ FP0 `mls_MRMBSSY8` · FP1 `mls_NJ292JVH` · FP2 `mls_WS2NKJXQ` · FP3 `mls_RHSDR
 | FP-3 | FP1 | #5 (eb5a0bb) | done; task not minted (W2) |
 | FP-4 | FP2 | #6, #7, #8 | done; task not minted (W2) |
 | FP-5 | FP3 | #9, #10, #11, #12 | in progress; deploy waits on W4; task not minted (W2) |
-| FP-7 | FP5 | #13 (live session), this PR (e2e races) | ✅ done; task not minted (W2) |
+| FP-7 | FP5 | #13 (live session), #14 (e2e races) | ✅ done; task not minted (W2) |
+| FP-9 | FP7 | this PR (core half of parity on stage) | in progress; sign, mcp-jobs and jobs wait on W4; task not minted (W2) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 
