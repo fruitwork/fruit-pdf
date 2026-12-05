@@ -14,3 +14,4 @@ Deferred work carried from Pagewell's GAPS/BACKLOG at `d0dcc906`, with Pagewell'
 
 | Fruit | Choose the PDF app's fruit name | `PDF_APP_NAME` = `Fruit PDF` is a placeholder in one constant and the manifest; renaming is one task. |
 | Fruit | PDFCRAFT_REF bump | stays `v0.22.0`; a bump is its own task (P2 no longer applies upstream). |
+| Fruit | Drop the baseline's platform tables from the app's D1 | FP1 removed their migrations; the tables (identity, membership, billing, …) still exist, empty, in stage and prod. A `down` migration after FP4, once the app's own tables are in. |
