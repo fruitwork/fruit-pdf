@@ -13,9 +13,9 @@ Starts as Pagewell's `feature-matrix.md` at `d0dcc906`. The **Pagewell status** 
 | OCR, non-Latin scripts | deferred: engine limit, tracked upstream | pdf | deferred (same reason as Pagewell) |
 | Edit existing text | deferred: not built here (design §5) | pdf | deferred (same reason as Pagewell) |
 | Office ⇄ PDF | deferred (2026-12-01): needs a quarantined intake and its own LibreOffice container apart from the signing ID; reasons in `GAPS.md` › Office → PDF | pdf | deferred (same reason as Pagewell) |
-| Accounts, cloud storage, versions | verified (stage, 2026-11-28) | core | verified on Fruit stage through the API (fruit-core FC1, `drive-stage` 44); from the editor: FP2 `cloud-live` |
-| Org sharing, links, guests | verified (stage, 2026-11-28) | core | planned |
-| Comments synced across people | verified on stage (Chromium, two browsers; comments on a page, not a selection) | core | planned |
+| Accounts, cloud storage, versions | verified (stage, 2026-11-28) | core | verified on Fruit stage: through the API (fruit-core FC1, `drive-stage` 44) and from the editor (FP2 `cloud-live`, [run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) |
+| Org sharing, links, guests | verified (stage, 2026-11-28) | core | verified on Fruit stage (fruit-core FC1 `sharing-stage` 47; a share link in the real viewer, FP2 `cloud-live`, [run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) |
+| Comments synced across people | verified on stage (Chromium, two browsers; comments on a page, not a selection) | core | verified on Fruit stage (fruit-core FC1 `review-stage` 30; two people in one document, FP2 `cloud-live`, [run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) |
 | Review requests | verified on stage through the API (emails and reminders in tests; asking from the console is later) | core | planned |
 | Request e-signatures | verified on stage (2026-12-02): two signers reach completed and the sealed PDF validates under `pdfsig` | pdf | planned |
 | Heavy jobs off-device | verified on stage (2026-12-02): eleven jobs across ten operations succeed in the deployed runner; another org cannot read them | both (core jobs-worker, pdf runner/ops) | planned |

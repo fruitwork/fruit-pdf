@@ -1,0 +1,1555 @@
+{
+  "apiVersion": "orun.io/v1",
+  "kind": "Plan",
+  "metadata": {
+    "name": "fruit-pdf",
+    "description": "Fruit PDF — the PDF app of Fruit.work (its own D1 and KV; identity, drive and billing are fruit-core's)",
+    "namespace": "sourceplane",
+    "checksum": "sha256-79afecffc0287d22c45ff98bbbc0a014e4b11d8b6976da17925cf65998905413",
+    "trigger": {
+      "type": "system",
+      "name": "system.manual",
+      "mode": "manual",
+      "provider": "orun",
+      "event": "manual",
+      "matchedBindings": [
+        "system.manual"
+      ],
+      "activeEnvironments": [],
+      "scope": "full"
+    },
+    "revision": {
+      "key": "rev-manual-no-git-pcf58c20d",
+      "planHash": "sha256:cf58c20deabde9e0fffa0e88fd643338c0e49f0eea898f38d2c44e55e39ec4af"
+    },
+    "source": {
+      "snapshotKey": "src-branch-orun-fp-4-pdf-web-c187dd2c3-td05513c-d81f59f7e1",
+      "ref": "refs/heads/orun/FP-4-pdf-web",
+      "headRevision": "187dd2c3592e777986d70921992b41ff23e4d441",
+      "treeHash": "d05513c696a044d713f94b8059f2fdc458fbc33e",
+      "workingTree": "dirty",
+      "dirtyHash": "sha256:81f59f7e11c1e37b1f189fd6baea5d74e657539e142a2bf9967df0ca5f4a7bfc"
+    },
+    "catalog": {
+      "snapshotKey": "cat-e12cc5b7",
+      "catalogHash": "sha256:e12cc5b7b227e5b0e814201ebada80b4d25c3ab74017221bb2bccaf1ca0e0c39",
+      "sourceSnapshotKey": "src-branch-orun-fp-4-pdf-web-c187dd2c3-td05513c-d81f59f7e1",
+      "skipped": false
+    },
+    "selection": {
+      "envs": [
+        "dev",
+        "prod",
+        "stage"
+      ],
+      "components": [
+        "cloudflare-d1",
+        "cloudflare-kv",
+        "db-migrate",
+        "pdf-db",
+        "pdf-db-tests",
+        "pdf-web"
+      ],
+      "mode": "full",
+      "allEnvs": false
+    },
+    "workDir": ".",
+    "lanes": {
+      "mode": "auto",
+      "maxLanes": 18,
+      "maxLanesFrom": "intent"
+    }
+  },
+  "execution": {
+    "concurrency": 4,
+    "failFast": true
+  },
+  "spec": {
+    "jobBindings": {
+      "cloudflare-domain": "stack-tectonic",
+      "cloudflare-pages": "stack-tectonic",
+      "cloudflare-pages-terraform": "stack-tectonic",
+      "cloudflare-pages-turbo": "stack-tectonic",
+      "cloudflare-pages-turbo-terraform": "stack-tectonic",
+      "cloudflare-worker": "stack-tectonic",
+      "cloudflare-worker-turbo": "stack-tectonic",
+      "cloudflare-workers-assets-turbo": "stack-tectonic",
+      "db-migrate": "stack-tectonic",
+      "publish-stack": "stack-tectonic",
+      "terraform": "stack-tectonic",
+      "turbo-package": "stack-tectonic"
+    },
+    "compositionSources": [
+      {
+        "name": "stack-tectonic",
+        "kind": "oci",
+        "ref": "oci://ghcr.io/sourceplane/stack-tectonic:0.23.0",
+        "resolvedDigest": "sha256:3eb87ab494ccf0db4f34762c75977856f030117323cecffdb50a8ea3e774f96f",
+        "exports": [
+          "cloudflare-domain",
+          "cloudflare-pages",
+          "cloudflare-pages-terraform",
+          "cloudflare-pages-turbo",
+          "cloudflare-pages-turbo-terraform",
+          "cloudflare-worker",
+          "cloudflare-worker-turbo",
+          "cloudflare-workers-assets-turbo",
+          "db-migrate",
+          "publish-stack",
+          "terraform",
+          "turbo-package"
+        ]
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": "cloudflare-d1.stage.terraform",
+      "uid": "job_79afecf_166b1c07e3bc",
+      "displayName": "Terraform",
+      "checkName": "cloudflare-d1 · stage · Terraform",
+      "name": "terraform",
+      "component": "cloudflare-d1",
+      "environment": "stage",
+      "composition": "terraform",
+      "profile": "terraform.plan-only",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "terraform",
+      "runsOn": "ubuntu-22.04",
+      "index": 0,
+      "lane": "cloudflare-d1.stage.terraform",
+      "path": "infra/terraform/cloudflare-d1",
+      "steps": [
+        {
+          "id": "setup-terraform",
+          "name": "setup-terraform",
+          "phase": "main",
+          "use": "hashicorp/setup-terraform@v4",
+          "with": {
+            "terraform_version": "1.15.3",
+            "terraform_wrapper": "false"
+          }
+        },
+        {
+          "id": "Export Terraform Env",
+          "name": "Export Terraform Env",
+          "phase": "main",
+          "run": "{\n  printf '%s=%s\\n' 'BASE_DOMAIN' 'fruit.work'\n  printf 'TF_VAR_lane=%s\\n' 'verify'\n  printf 'TF_VAR_namespace=%s\\n' 'sourceplane'\n  printf 'TF_VAR_namespacePrefix=%s\\n' 'stg-'\n  printf 'TF_VAR_orgName=%s\\n' 'sourceplane'\n  printf 'TF_VAR_owner=%s\\n' 'sourceplane'\n  printf 'TF_VAR_repo=%s\\n' 'fruit-pdf'\n  printf 'TF_VAR_secretOutputs=%s\\n' 'WIRING_CLOUDFLARE_D1=wiring'\n  printf 'TF_VAR_stackName=%s\\n' 'cloudflare-d1'\n  printf 'TF_VAR_terraformDir=%s\\n' 'terraform'\n  printf 'TF_VAR_terraformVersion=%s\\n' '1.15.3'\n\n  printf 'TF_VAR_environment=%s\\n' \"stage\"\n  printf 'TF_VAR_component=%s\\n' \"cloudflare-d1\"\n} \u003e\u003e \"$ORUN_ENV\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Terraform Context",
+          "name": "Terraform Context",
+          "phase": "main",
+          "run": "terraform version\necho \"Component: cloudflare-d1\"\necho \"Environment: stage\"\necho \"Terraform directory: terraform\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "fmt Check",
+          "name": "fmt Check",
+          "phase": "main",
+          "run": "terraform -chdir=terraform fmt -check",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Init",
+          "name": "Init",
+          "phase": "main",
+          "run": "set -euo pipefail\n\nterraform -chdir=terraform init \\\n  -input=false \\\n  -reconfigure\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Validate",
+          "name": "Validate",
+          "phase": "main",
+          "run": "terraform -chdir=terraform validate -no-color",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Plan",
+          "name": "Plan",
+          "phase": "main",
+          "run": "terraform -chdir=terraform plan -no-color",
+          "onFailure": "stop"
+        }
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "20m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "secretRefs": [
+        {
+          "asEnv": "CLOUDFLARE_ACCOUNT_ID",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/CLOUDFLARE_ACCOUNT_ID"
+        },
+        {
+          "asEnv": "CLOUDFLARE_API_TOKEN",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/CLOUDFLARE_D1_TOKEN"
+        },
+        {
+          "asEnv": "TF_VAR_cloudflare_account_id",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/CLOUDFLARE_ACCOUNT_ID"
+        }
+      ],
+      "parameters": {
+        "lane": "verify",
+        "namespace": "sourceplane",
+        "namespacePrefix": "stg-",
+        "orgName": "sourceplane",
+        "owner": "sourceplane",
+        "repo": "fruit-pdf",
+        "secretOutputs": "WIRING_CLOUDFLARE_D1=wiring",
+        "stackName": "cloudflare-d1",
+        "terraformDir": "terraform",
+        "terraformVersion": "1.15.3"
+      }
+    },
+    {
+      "id": "cloudflare-kv.stage.terraform",
+      "uid": "job_79afecf_62e7100d6c6b",
+      "displayName": "Terraform",
+      "checkName": "cloudflare-kv · stage · Terraform",
+      "name": "terraform",
+      "component": "cloudflare-kv",
+      "environment": "stage",
+      "composition": "terraform",
+      "profile": "terraform.plan-only",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "terraform",
+      "runsOn": "ubuntu-22.04",
+      "index": 1,
+      "lane": "cloudflare-kv.stage.terraform",
+      "path": "infra/terraform/cloudflare-kv",
+      "steps": [
+        {
+          "id": "setup-terraform",
+          "name": "setup-terraform",
+          "phase": "main",
+          "use": "hashicorp/setup-terraform@v4",
+          "with": {
+            "terraform_version": "1.15.3",
+            "terraform_wrapper": "false"
+          }
+        },
+        {
+          "id": "Export Terraform Env",
+          "name": "Export Terraform Env",
+          "phase": "main",
+          "run": "{\n  printf '%s=%s\\n' 'BASE_DOMAIN' 'fruit.work'\n  printf 'TF_VAR_lane=%s\\n' 'verify'\n  printf 'TF_VAR_namespace=%s\\n' 'sourceplane'\n  printf 'TF_VAR_namespacePrefix=%s\\n' 'stg-'\n  printf 'TF_VAR_orgName=%s\\n' 'sourceplane'\n  printf 'TF_VAR_owner=%s\\n' 'sourceplane'\n  printf 'TF_VAR_repo=%s\\n' 'fruit-pdf'\n  printf 'TF_VAR_secretOutputs=%s\\n' 'WIRING_CLOUDFLARE_KV=wiring'\n  printf 'TF_VAR_stackName=%s\\n' 'cloudflare-kv'\n  printf 'TF_VAR_terraformDir=%s\\n' 'terraform'\n  printf 'TF_VAR_terraformVersion=%s\\n' '1.15.3'\n\n  printf 'TF_VAR_environment=%s\\n' \"stage\"\n  printf 'TF_VAR_component=%s\\n' \"cloudflare-kv\"\n} \u003e\u003e \"$ORUN_ENV\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Terraform Context",
+          "name": "Terraform Context",
+          "phase": "main",
+          "run": "terraform version\necho \"Component: cloudflare-kv\"\necho \"Environment: stage\"\necho \"Terraform directory: terraform\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "fmt Check",
+          "name": "fmt Check",
+          "phase": "main",
+          "run": "terraform -chdir=terraform fmt -check",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Init",
+          "name": "Init",
+          "phase": "main",
+          "run": "set -euo pipefail\n\nterraform -chdir=terraform init \\\n  -input=false \\\n  -reconfigure\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Validate",
+          "name": "Validate",
+          "phase": "main",
+          "run": "terraform -chdir=terraform validate -no-color",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Plan",
+          "name": "Plan",
+          "phase": "main",
+          "run": "terraform -chdir=terraform plan -no-color",
+          "onFailure": "stop"
+        }
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "20m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "secretRefs": [
+        {
+          "asEnv": "CLOUDFLARE_ACCOUNT_ID",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/CLOUDFLARE_ACCOUNT_ID"
+        },
+        {
+          "asEnv": "CLOUDFLARE_API_TOKEN",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/CLOUDFLARE_API_TOKEN"
+        },
+        {
+          "asEnv": "TF_VAR_cloudflare_account_id",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/CLOUDFLARE_ACCOUNT_ID"
+        }
+      ],
+      "parameters": {
+        "lane": "verify",
+        "namespace": "sourceplane",
+        "namespacePrefix": "stg-",
+        "orgName": "sourceplane",
+        "owner": "sourceplane",
+        "repo": "fruit-pdf",
+        "secretOutputs": "WIRING_CLOUDFLARE_KV=wiring",
+        "stackName": "cloudflare-kv",
+        "terraformDir": "terraform",
+        "terraformVersion": "1.15.3"
+      }
+    },
+    {
+      "id": "pdf-db-tests.dev.verify",
+      "uid": "job_79afecf_018976758e5c",
+      "displayName": "Verify",
+      "checkName": "pdf-db-tests · dev · Verify",
+      "name": "verify",
+      "component": "pdf-db-tests",
+      "environment": "dev",
+      "composition": "turbo-package",
+      "profile": "turbo-package.quick-check",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "verify",
+      "runsOn": "ubuntu-22.04",
+      "index": 2,
+      "lane": "pdf-db-tests.dev.verify",
+      "path": "tests/pdf-db",
+      "steps": [
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "cache": "pnpm",
+            "cache-dependency-path": "**/pnpm-lock.yaml",
+            "node-version": "20"
+          }
+        },
+        {
+          "id": "install-workspace-dependencies",
+          "name": "install-workspace-dependencies",
+          "phase": "main",
+          "run": "pnpm install --frozen-lockfile",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-package-structure",
+          "name": "verify-package-structure",
+          "phase": "main",
+          "run": "test -f package.json",
+          "onFailure": "stop"
+        }
+      ],
+      "dependencyMode": "advisory",
+      "dependencySource": "environment",
+      "timeout": "25m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "labels": {
+        "layer": "test",
+        "team": "fruit-pdf"
+      },
+      "parameters": {
+        "buildCommand": "pnpm exec turbo run build --filter=./",
+        "nodeVersion": "20",
+        "pnpmVersion": "10.12.1",
+        "preBuildCommand": "pnpm exec turbo run test --filter=./",
+        "typecheckCommand": "pnpm exec turbo run typecheck --filter=./"
+      }
+    },
+    {
+      "id": "pdf-db.dev.verify",
+      "uid": "job_79afecf_9445afed49c1",
+      "displayName": "Verify",
+      "checkName": "pdf-db · dev · Verify",
+      "name": "verify",
+      "component": "pdf-db",
+      "environment": "dev",
+      "composition": "turbo-package",
+      "profile": "turbo-package.quick-check",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "verify",
+      "runsOn": "ubuntu-22.04",
+      "index": 3,
+      "lane": "pdf-db.dev.verify",
+      "path": "packages/pdf-db",
+      "steps": [
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "cache": "pnpm",
+            "cache-dependency-path": "**/pnpm-lock.yaml",
+            "node-version": "20"
+          }
+        },
+        {
+          "id": "install-workspace-dependencies",
+          "name": "install-workspace-dependencies",
+          "phase": "main",
+          "run": "pnpm install --frozen-lockfile",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-package-structure",
+          "name": "verify-package-structure",
+          "phase": "main",
+          "run": "test -f package.json",
+          "onFailure": "stop"
+        }
+      ],
+      "dependencyMode": "advisory",
+      "dependencySource": "environment",
+      "timeout": "25m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "labels": {
+        "layer": "shared",
+        "surface": "data",
+        "team": "fruit-pdf"
+      },
+      "parameters": {
+        "buildCommand": "pnpm exec turbo run build --filter=./",
+        "nodeVersion": "20",
+        "pnpmVersion": "10.12.1",
+        "typecheckCommand": "pnpm exec turbo run typecheck --filter=./"
+      }
+    },
+    {
+      "id": "pdf-db.stage.verify",
+      "uid": "job_79afecf_a804e335d48f",
+      "displayName": "Verify",
+      "checkName": "pdf-db · stage · Verify",
+      "name": "verify",
+      "component": "pdf-db",
+      "environment": "stage",
+      "composition": "turbo-package",
+      "profile": "turbo-package.quick-check",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "verify",
+      "runsOn": "ubuntu-22.04",
+      "index": 4,
+      "lane": "pdf-db.stage.verify",
+      "path": "packages/pdf-db",
+      "steps": [
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "cache": "pnpm",
+            "cache-dependency-path": "**/pnpm-lock.yaml",
+            "node-version": "20"
+          }
+        },
+        {
+          "id": "install-workspace-dependencies",
+          "name": "install-workspace-dependencies",
+          "phase": "main",
+          "run": "pnpm install --frozen-lockfile",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-package-structure",
+          "name": "verify-package-structure",
+          "phase": "main",
+          "run": "test -f package.json",
+          "onFailure": "stop"
+        }
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "25m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "labels": {
+        "layer": "shared",
+        "surface": "data",
+        "team": "fruit-pdf"
+      },
+      "parameters": {
+        "buildCommand": "pnpm exec turbo run build --filter=./",
+        "nodeVersion": "20",
+        "pnpmVersion": "10.12.1",
+        "typecheckCommand": "pnpm exec turbo run typecheck --filter=./"
+      }
+    },
+    {
+      "id": "pdf-web.dev.verify-deploy",
+      "uid": "job_79afecf_1fed06488797",
+      "displayName": "Verify deploy",
+      "checkName": "pdf-web · dev · Verify deploy",
+      "name": "verify-deploy",
+      "component": "pdf-web",
+      "environment": "dev",
+      "composition": "cloudflare-workers-assets-turbo",
+      "profile": "cloudflare-workers-assets-turbo.verify",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "verify-deploy",
+      "runsOn": "ubuntu-22.04",
+      "index": 5,
+      "lane": "pdf-web.dev.verify-deploy",
+      "path": "apps/pdf-web",
+      "steps": [
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "install-workspace-dependencies",
+          "name": "install-workspace-dependencies",
+          "phase": "main",
+          "scope": "lane",
+          "run": "pnpm install --frozen-lockfile",
+          "shell": "bash",
+          "working-directory": "../..",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-app-structure",
+          "name": "verify-app-structure",
+          "phase": "main",
+          "run": "test -f package.json\ntest -f \"wrangler.jsonc\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "build-app",
+          "name": "build-app",
+          "phase": "main",
+          "run": "\nnode scripts/editor-artifact.mjs build\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-build-output",
+          "name": "verify-build-output",
+          "phase": "main",
+          "run": "test -f \"src/worker.ts\"\ntest -d \"dist\"\n# Size sanity: Cloudflare Workers compressed size limit is 10 MB.\nls -lh \"src/worker.ts\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "deploy-dry-run",
+          "name": "deploy-dry-run",
+          "phase": "main",
+          "run": "\nEFFECTIVE_WORKER_NAME=\"fruit-pdf-web-dev\"\npnpm exec wrangler deploy --dry-run \\\n  --config \"wrangler.jsonc\" \\\n  --name \"${EFFECTIVE_WORKER_NAME}\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        }
+      ],
+      "dependencyMode": "advisory",
+      "dependencySource": "environment",
+      "timeout": "30m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "labels": {
+        "layer": "delivery",
+        "runtime": "cloudflare",
+        "surface": "pdf-web",
+        "team": "fruit-pdf"
+      },
+      "parameters": {
+        "appDir": ".",
+        "assetsDir": "dist",
+        "buildCommand": "node scripts/editor-artifact.mjs build",
+        "environmentAwareWorkerName": true,
+        "installCommand": "pnpm install --frozen-lockfile",
+        "nodeVersion": "22",
+        "pnpmVersion": "10.12.1",
+        "smokeCommand": "page=$(curl -sfL --retry 6 --retry-all-errors --retry-delay 5 \"${DEPLOYED_URL}/edit/local\") \u0026\u0026 grep -q '\u003ctitle\u003eFruit PDF editor\u003c/title\u003e' \u003c\u003c\u003c \"${page}\" \u0026\u0026 health=$(curl -sf \"${DEPLOYED_URL}/health\") \u0026\u0026 grep -q '\"ok\":true' \u003c\u003c\u003c \"${health}\" \u0026\u0026 pkg=$(grep -o 'data-pkg=\"[0-9a-f]*\"' \u003c\u003c\u003c \"${page}\" | head -1 | cut -d'\"' -f2) \u0026\u0026 hdrs=$(curl -sfI -H 'Accept-Encoding: br' \"${DEPLOYED_URL}/pkg/${pkg}/fruit_pdf_bridge_bg.wasm\") \u0026\u0026 grep -qi '^content-type: application/wasm' \u003c\u003c\u003c \"${hdrs}\"",
+        "turboFilter": "@fruit-pdf/pdf-web",
+        "workerEntrypoint": "src/worker.ts",
+        "workerName": "fruit-pdf-web",
+        "workersDevSubdomain": "fruitwork",
+        "workspaceDir": "../..",
+        "wranglerConfig": "wrangler.jsonc"
+      }
+    },
+    {
+      "id": "pdf-web.stage.verify-deploy",
+      "uid": "job_79afecf_528d91d52b1a",
+      "displayName": "Verify deploy",
+      "checkName": "pdf-web · stage · Verify deploy",
+      "name": "verify-deploy",
+      "component": "pdf-web",
+      "environment": "stage",
+      "composition": "cloudflare-workers-assets-turbo",
+      "profile": "cloudflare-workers-assets-turbo.verify",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "verify-deploy",
+      "runsOn": "ubuntu-22.04",
+      "index": 6,
+      "lane": "pdf-web.stage.verify-deploy",
+      "path": "apps/pdf-web",
+      "steps": [
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "install-workspace-dependencies",
+          "name": "install-workspace-dependencies",
+          "phase": "main",
+          "scope": "lane",
+          "run": "pnpm install --frozen-lockfile",
+          "shell": "bash",
+          "working-directory": "../..",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-app-structure",
+          "name": "verify-app-structure",
+          "phase": "main",
+          "run": "test -f package.json\ntest -f \"wrangler.jsonc\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "build-app",
+          "name": "build-app",
+          "phase": "main",
+          "run": "\nnode scripts/editor-artifact.mjs build\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-build-output",
+          "name": "verify-build-output",
+          "phase": "main",
+          "run": "test -f \"src/worker.ts\"\ntest -d \"dist\"\n# Size sanity: Cloudflare Workers compressed size limit is 10 MB.\nls -lh \"src/worker.ts\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "deploy-dry-run",
+          "name": "deploy-dry-run",
+          "phase": "main",
+          "run": "\nEFFECTIVE_WORKER_NAME=\"fruit-pdf-web-stage\"\npnpm exec wrangler deploy --dry-run \\\n  --config \"wrangler.jsonc\" \\\n  --name \"${EFFECTIVE_WORKER_NAME}\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        }
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "30m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "labels": {
+        "layer": "delivery",
+        "runtime": "cloudflare",
+        "surface": "pdf-web",
+        "team": "fruit-pdf"
+      },
+      "parameters": {
+        "appDir": ".",
+        "assetsDir": "dist",
+        "buildCommand": "node scripts/editor-artifact.mjs build",
+        "environmentAwareWorkerName": true,
+        "installCommand": "pnpm install --frozen-lockfile",
+        "nodeVersion": "22",
+        "pnpmVersion": "10.12.1",
+        "smokeCommand": "page=$(curl -sfL --retry 6 --retry-all-errors --retry-delay 5 \"${DEPLOYED_URL}/edit/local\") \u0026\u0026 grep -q '\u003ctitle\u003eFruit PDF editor\u003c/title\u003e' \u003c\u003c\u003c \"${page}\" \u0026\u0026 health=$(curl -sf \"${DEPLOYED_URL}/health\") \u0026\u0026 grep -q '\"ok\":true' \u003c\u003c\u003c \"${health}\" \u0026\u0026 pkg=$(grep -o 'data-pkg=\"[0-9a-f]*\"' \u003c\u003c\u003c \"${page}\" | head -1 | cut -d'\"' -f2) \u0026\u0026 hdrs=$(curl -sfI -H 'Accept-Encoding: br' \"${DEPLOYED_URL}/pkg/${pkg}/fruit_pdf_bridge_bg.wasm\") \u0026\u0026 grep -qi '^content-type: application/wasm' \u003c\u003c\u003c \"${hdrs}\"",
+        "turboFilter": "@fruit-pdf/pdf-web",
+        "workerEntrypoint": "src/worker.ts",
+        "workerName": "fruit-pdf-web",
+        "workersDevSubdomain": "fruitwork",
+        "workspaceDir": "../..",
+        "wranglerConfig": "wrangler.jsonc"
+      }
+    },
+    {
+      "id": "cloudflare-d1.prod.terraform",
+      "uid": "job_79afecf_f2f1f2370a2b",
+      "displayName": "Terraform",
+      "checkName": "cloudflare-d1 · prod · Terraform",
+      "name": "terraform",
+      "component": "cloudflare-d1",
+      "environment": "prod",
+      "composition": "terraform",
+      "profile": "terraform.plan-only",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "terraform",
+      "runsOn": "ubuntu-22.04",
+      "index": 7,
+      "lane": "cloudflare-d1.prod.terraform",
+      "path": "infra/terraform/cloudflare-d1",
+      "steps": [
+        {
+          "id": "setup-terraform",
+          "name": "setup-terraform",
+          "phase": "main",
+          "use": "hashicorp/setup-terraform@v4",
+          "with": {
+            "terraform_version": "1.15.3",
+            "terraform_wrapper": "false"
+          }
+        },
+        {
+          "id": "Export Terraform Env",
+          "name": "Export Terraform Env",
+          "phase": "main",
+          "run": "{\n  printf '%s=%s\\n' 'BASE_DOMAIN' 'fruit.work'\n  printf 'TF_VAR_lane=%s\\n' 'verify'\n  printf 'TF_VAR_namespace=%s\\n' 'sourceplane'\n  printf 'TF_VAR_namespacePrefix=%s\\n' 'prod-'\n  printf 'TF_VAR_orgName=%s\\n' 'sourceplane'\n  printf 'TF_VAR_owner=%s\\n' 'sourceplane'\n  printf 'TF_VAR_repo=%s\\n' 'fruit-pdf'\n  printf 'TF_VAR_secretOutputs=%s\\n' 'WIRING_CLOUDFLARE_D1=wiring'\n  printf 'TF_VAR_stackName=%s\\n' 'cloudflare-d1'\n  printf 'TF_VAR_terraformDir=%s\\n' 'terraform'\n  printf 'TF_VAR_terraformVersion=%s\\n' '1.15.3'\n\n  printf 'TF_VAR_environment=%s\\n' \"prod\"\n  printf 'TF_VAR_component=%s\\n' \"cloudflare-d1\"\n} \u003e\u003e \"$ORUN_ENV\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Terraform Context",
+          "name": "Terraform Context",
+          "phase": "main",
+          "run": "terraform version\necho \"Component: cloudflare-d1\"\necho \"Environment: prod\"\necho \"Terraform directory: terraform\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "fmt Check",
+          "name": "fmt Check",
+          "phase": "main",
+          "run": "terraform -chdir=terraform fmt -check",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Init",
+          "name": "Init",
+          "phase": "main",
+          "run": "set -euo pipefail\n\nterraform -chdir=terraform init \\\n  -input=false \\\n  -reconfigure\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Validate",
+          "name": "Validate",
+          "phase": "main",
+          "run": "terraform -chdir=terraform validate -no-color",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Plan",
+          "name": "Plan",
+          "phase": "main",
+          "run": "terraform -chdir=terraform plan -no-color",
+          "onFailure": "stop"
+        }
+      ],
+      "dependsOn": [
+        "cloudflare-d1.stage.terraform"
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "20m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "secretRefs": [
+        {
+          "asEnv": "CLOUDFLARE_ACCOUNT_ID",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/CLOUDFLARE_ACCOUNT_ID"
+        },
+        {
+          "asEnv": "CLOUDFLARE_API_TOKEN",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/CLOUDFLARE_D1_TOKEN"
+        },
+        {
+          "asEnv": "TF_VAR_cloudflare_account_id",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/CLOUDFLARE_ACCOUNT_ID"
+        }
+      ],
+      "parameters": {
+        "lane": "verify",
+        "namespace": "sourceplane",
+        "namespacePrefix": "prod-",
+        "orgName": "sourceplane",
+        "owner": "sourceplane",
+        "repo": "fruit-pdf",
+        "secretOutputs": "WIRING_CLOUDFLARE_D1=wiring",
+        "stackName": "cloudflare-d1",
+        "terraformDir": "terraform",
+        "terraformVersion": "1.15.3"
+      }
+    },
+    {
+      "id": "cloudflare-kv.prod.terraform",
+      "uid": "job_79afecf_0b1b556c01f1",
+      "displayName": "Terraform",
+      "checkName": "cloudflare-kv · prod · Terraform",
+      "name": "terraform",
+      "component": "cloudflare-kv",
+      "environment": "prod",
+      "composition": "terraform",
+      "profile": "terraform.plan-only",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "terraform",
+      "runsOn": "ubuntu-22.04",
+      "index": 8,
+      "lane": "cloudflare-kv.prod.terraform",
+      "path": "infra/terraform/cloudflare-kv",
+      "steps": [
+        {
+          "id": "setup-terraform",
+          "name": "setup-terraform",
+          "phase": "main",
+          "use": "hashicorp/setup-terraform@v4",
+          "with": {
+            "terraform_version": "1.15.3",
+            "terraform_wrapper": "false"
+          }
+        },
+        {
+          "id": "Export Terraform Env",
+          "name": "Export Terraform Env",
+          "phase": "main",
+          "run": "{\n  printf '%s=%s\\n' 'BASE_DOMAIN' 'fruit.work'\n  printf 'TF_VAR_lane=%s\\n' 'verify'\n  printf 'TF_VAR_namespace=%s\\n' 'sourceplane'\n  printf 'TF_VAR_namespacePrefix=%s\\n' 'prod-'\n  printf 'TF_VAR_orgName=%s\\n' 'sourceplane'\n  printf 'TF_VAR_owner=%s\\n' 'sourceplane'\n  printf 'TF_VAR_repo=%s\\n' 'fruit-pdf'\n  printf 'TF_VAR_secretOutputs=%s\\n' 'WIRING_CLOUDFLARE_KV=wiring'\n  printf 'TF_VAR_stackName=%s\\n' 'cloudflare-kv'\n  printf 'TF_VAR_terraformDir=%s\\n' 'terraform'\n  printf 'TF_VAR_terraformVersion=%s\\n' '1.15.3'\n\n  printf 'TF_VAR_environment=%s\\n' \"prod\"\n  printf 'TF_VAR_component=%s\\n' \"cloudflare-kv\"\n} \u003e\u003e \"$ORUN_ENV\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Terraform Context",
+          "name": "Terraform Context",
+          "phase": "main",
+          "run": "terraform version\necho \"Component: cloudflare-kv\"\necho \"Environment: prod\"\necho \"Terraform directory: terraform\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "fmt Check",
+          "name": "fmt Check",
+          "phase": "main",
+          "run": "terraform -chdir=terraform fmt -check",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Init",
+          "name": "Init",
+          "phase": "main",
+          "run": "set -euo pipefail\n\nterraform -chdir=terraform init \\\n  -input=false \\\n  -reconfigure\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Validate",
+          "name": "Validate",
+          "phase": "main",
+          "run": "terraform -chdir=terraform validate -no-color",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Plan",
+          "name": "Plan",
+          "phase": "main",
+          "run": "terraform -chdir=terraform plan -no-color",
+          "onFailure": "stop"
+        }
+      ],
+      "dependsOn": [
+        "cloudflare-kv.stage.terraform"
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "20m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "secretRefs": [
+        {
+          "asEnv": "CLOUDFLARE_ACCOUNT_ID",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/CLOUDFLARE_ACCOUNT_ID"
+        },
+        {
+          "asEnv": "CLOUDFLARE_API_TOKEN",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/CLOUDFLARE_API_TOKEN"
+        },
+        {
+          "asEnv": "TF_VAR_cloudflare_account_id",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/CLOUDFLARE_ACCOUNT_ID"
+        }
+      ],
+      "parameters": {
+        "lane": "verify",
+        "namespace": "sourceplane",
+        "namespacePrefix": "prod-",
+        "orgName": "sourceplane",
+        "owner": "sourceplane",
+        "repo": "fruit-pdf",
+        "secretOutputs": "WIRING_CLOUDFLARE_KV=wiring",
+        "stackName": "cloudflare-kv",
+        "terraformDir": "terraform",
+        "terraformVersion": "1.15.3"
+      }
+    },
+    {
+      "id": "db-migrate.stage.migrate",
+      "uid": "job_79afecf_f740fc5c8ced",
+      "displayName": "Migrate",
+      "checkName": "db-migrate · stage · Migrate",
+      "name": "migrate",
+      "component": "db-migrate",
+      "environment": "stage",
+      "composition": "db-migrate",
+      "profile": "db-migrate.plan",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "migrate",
+      "runsOn": "ubuntu-22.04",
+      "index": 9,
+      "lane": "db-migrate.stage.migrate",
+      "path": "packages/pdf-db/src/migrations",
+      "steps": [
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "cache": "pnpm",
+            "cache-dependency-path": "**/pnpm-lock.yaml",
+            "node-version": "20"
+          }
+        },
+        {
+          "id": "install-dependencies",
+          "name": "install-dependencies",
+          "phase": "main",
+          "run": "pnpm install --frozen-lockfile",
+          "onFailure": "stop"
+        },
+        {
+          "id": "build-db-package",
+          "name": "build-db-package",
+          "phase": "main",
+          "run": "pnpm exec turbo run build --filter=@fruit-pdf/db",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Migration Plan",
+          "name": "Migration Plan",
+          "phase": "main",
+          "run": "set -euo pipefail\nMIGRATION_ENV=\"stage\" node ../../dist/runner/cli.js plan --env \"stage\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        }
+      ],
+      "dependsOn": [
+        "pdf-db.stage.verify",
+        "cloudflare-d1.stage.terraform"
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "10m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "secretRefs": [
+        {
+          "asEnv": "CLOUDFLARE_ACCOUNT_ID",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/CLOUDFLARE_ACCOUNT_ID"
+        },
+        {
+          "asEnv": "CLOUDFLARE_API_TOKEN",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/CLOUDFLARE_D1_TOKEN"
+        },
+        {
+          "asEnv": "WIRING_CLOUDFLARE_D1",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/stage/WIRING_CLOUDFLARE_D1"
+        }
+      ],
+      "parameters": {
+        "buildFilter": "@fruit-pdf/db",
+        "nodeVersion": "20",
+        "owner": "sourceplane",
+        "pnpmVersion": "10.12.1",
+        "repo": "fruit-pdf"
+      }
+    },
+    {
+      "id": "pdf-db.prod.verify",
+      "uid": "job_79afecf_c94c516fd417",
+      "displayName": "Verify",
+      "checkName": "pdf-db · prod · Verify",
+      "name": "verify",
+      "component": "pdf-db",
+      "environment": "prod",
+      "composition": "turbo-package",
+      "profile": "turbo-package.quick-check",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "verify",
+      "runsOn": "ubuntu-22.04",
+      "index": 10,
+      "lane": "pdf-db.prod.verify",
+      "path": "packages/pdf-db",
+      "steps": [
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "cache": "pnpm",
+            "cache-dependency-path": "**/pnpm-lock.yaml",
+            "node-version": "20"
+          }
+        },
+        {
+          "id": "install-workspace-dependencies",
+          "name": "install-workspace-dependencies",
+          "phase": "main",
+          "run": "pnpm install --frozen-lockfile",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-package-structure",
+          "name": "verify-package-structure",
+          "phase": "main",
+          "run": "test -f package.json",
+          "onFailure": "stop"
+        }
+      ],
+      "dependsOn": [
+        "pdf-db.stage.verify"
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "25m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "labels": {
+        "layer": "shared",
+        "surface": "data",
+        "team": "fruit-pdf"
+      },
+      "parameters": {
+        "buildCommand": "pnpm exec turbo run build --filter=./",
+        "nodeVersion": "20",
+        "pnpmVersion": "10.12.1",
+        "typecheckCommand": "pnpm exec turbo run typecheck --filter=./"
+      }
+    },
+    {
+      "id": "pdf-web.prod.verify-deploy",
+      "uid": "job_79afecf_c304e5150474",
+      "displayName": "Verify deploy",
+      "checkName": "pdf-web · prod · Verify deploy",
+      "name": "verify-deploy",
+      "component": "pdf-web",
+      "environment": "prod",
+      "composition": "cloudflare-workers-assets-turbo",
+      "profile": "cloudflare-workers-assets-turbo.verify",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "verify-deploy",
+      "runsOn": "ubuntu-22.04",
+      "index": 11,
+      "lane": "pdf-web.prod.verify-deploy",
+      "path": "apps/pdf-web",
+      "steps": [
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "node-version": "22"
+          }
+        },
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "install-workspace-dependencies",
+          "name": "install-workspace-dependencies",
+          "phase": "main",
+          "scope": "lane",
+          "run": "pnpm install --frozen-lockfile",
+          "shell": "bash",
+          "working-directory": "../..",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-app-structure",
+          "name": "verify-app-structure",
+          "phase": "main",
+          "run": "test -f package.json\ntest -f \"wrangler.jsonc\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "build-app",
+          "name": "build-app",
+          "phase": "main",
+          "run": "\nnode scripts/editor-artifact.mjs build\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "verify-build-output",
+          "name": "verify-build-output",
+          "phase": "main",
+          "run": "test -f \"src/worker.ts\"\ntest -d \"dist\"\n# Size sanity: Cloudflare Workers compressed size limit is 10 MB.\nls -lh \"src/worker.ts\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        },
+        {
+          "id": "deploy-dry-run",
+          "name": "deploy-dry-run",
+          "phase": "main",
+          "run": "\nEFFECTIVE_WORKER_NAME=\"fruit-pdf-web-prod\"\npnpm exec wrangler deploy --dry-run \\\n  --config \"wrangler.jsonc\" \\\n  --name \"${EFFECTIVE_WORKER_NAME}\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        }
+      ],
+      "dependsOn": [
+        "pdf-web.stage.verify-deploy"
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "30m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "labels": {
+        "layer": "delivery",
+        "runtime": "cloudflare",
+        "surface": "pdf-web",
+        "team": "fruit-pdf"
+      },
+      "parameters": {
+        "appDir": ".",
+        "assetsDir": "dist",
+        "buildCommand": "node scripts/editor-artifact.mjs build",
+        "environmentAwareWorkerName": true,
+        "installCommand": "pnpm install --frozen-lockfile",
+        "nodeVersion": "22",
+        "pnpmVersion": "10.12.1",
+        "smokeCommand": "page=$(curl -sfL --retry 6 --retry-all-errors --retry-delay 5 \"${DEPLOYED_URL}/edit/local\") \u0026\u0026 grep -q '\u003ctitle\u003eFruit PDF editor\u003c/title\u003e' \u003c\u003c\u003c \"${page}\" \u0026\u0026 health=$(curl -sf \"${DEPLOYED_URL}/health\") \u0026\u0026 grep -q '\"ok\":true' \u003c\u003c\u003c \"${health}\" \u0026\u0026 pkg=$(grep -o 'data-pkg=\"[0-9a-f]*\"' \u003c\u003c\u003c \"${page}\" | head -1 | cut -d'\"' -f2) \u0026\u0026 hdrs=$(curl -sfI -H 'Accept-Encoding: br' \"${DEPLOYED_URL}/pkg/${pkg}/fruit_pdf_bridge_bg.wasm\") \u0026\u0026 grep -qi '^content-type: application/wasm' \u003c\u003c\u003c \"${hdrs}\"",
+        "turboFilter": "@fruit-pdf/pdf-web",
+        "workerEntrypoint": "src/worker.ts",
+        "workerName": "fruit-pdf-web",
+        "workersDevSubdomain": "fruitwork",
+        "workspaceDir": "../..",
+        "wranglerConfig": "wrangler.jsonc"
+      }
+    },
+    {
+      "id": "db-migrate.prod.migrate",
+      "uid": "job_79afecf_8c96f08cd40c",
+      "displayName": "Migrate",
+      "checkName": "db-migrate · prod · Migrate",
+      "name": "migrate",
+      "component": "db-migrate",
+      "environment": "prod",
+      "composition": "db-migrate",
+      "profile": "db-migrate.plan",
+      "profileSource": "subscription",
+      "jobRegistry": "stack-tectonic",
+      "job": "migrate",
+      "runsOn": "ubuntu-22.04",
+      "index": 12,
+      "lane": "db-migrate.prod.migrate",
+      "path": "packages/pdf-db/src/migrations",
+      "steps": [
+        {
+          "id": "setup-pnpm",
+          "name": "setup-pnpm",
+          "phase": "main",
+          "use": "pnpm/action-setup@v4",
+          "with": {
+            "version": "10.12.1"
+          }
+        },
+        {
+          "id": "setup-node",
+          "name": "setup-node",
+          "phase": "main",
+          "use": "actions/setup-node@v6",
+          "with": {
+            "cache": "pnpm",
+            "cache-dependency-path": "**/pnpm-lock.yaml",
+            "node-version": "20"
+          }
+        },
+        {
+          "id": "install-dependencies",
+          "name": "install-dependencies",
+          "phase": "main",
+          "run": "pnpm install --frozen-lockfile",
+          "onFailure": "stop"
+        },
+        {
+          "id": "build-db-package",
+          "name": "build-db-package",
+          "phase": "main",
+          "run": "pnpm exec turbo run build --filter=@fruit-pdf/db",
+          "onFailure": "stop"
+        },
+        {
+          "id": "Migration Plan",
+          "name": "Migration Plan",
+          "phase": "main",
+          "run": "set -euo pipefail\nMIGRATION_ENV=\"prod\" node ../../dist/runner/cli.js plan --env \"prod\"\n",
+          "shell": "bash",
+          "onFailure": "stop"
+        }
+      ],
+      "dependsOn": [
+        "pdf-db.prod.verify",
+        "cloudflare-d1.prod.terraform",
+        "db-migrate.stage.migrate"
+      ],
+      "dependencyMode": "enforced",
+      "dependencySource": "default",
+      "timeout": "10m",
+      "env": {
+        "BASE_DOMAIN": "fruit.work"
+      },
+      "secretRefs": [
+        {
+          "asEnv": "CLOUDFLARE_ACCOUNT_ID",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/CLOUDFLARE_ACCOUNT_ID"
+        },
+        {
+          "asEnv": "CLOUDFLARE_API_TOKEN",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/CLOUDFLARE_D1_TOKEN"
+        },
+        {
+          "asEnv": "WIRING_CLOUDFLARE_D1",
+          "ref": "secret://ws_PZ26XB18/fruit-pdf/prod/WIRING_CLOUDFLARE_D1"
+        }
+      ],
+      "parameters": {
+        "buildFilter": "@fruit-pdf/db",
+        "nodeVersion": "20",
+        "owner": "sourceplane",
+        "pnpmVersion": "10.12.1",
+        "repo": "fruit-pdf"
+      }
+    }
+  ],
+  "lanes": [
+    {
+      "id": "cloudflare-d1.stage.terraform",
+      "name": "cloudflare-d1 · stage · Terraform",
+      "index": 0,
+      "environment": "stage",
+      "jobs": [
+        "cloudflare-d1.stage.terraform"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 0
+    },
+    {
+      "id": "cloudflare-kv.stage.terraform",
+      "name": "cloudflare-kv · stage · Terraform",
+      "index": 1,
+      "environment": "stage",
+      "jobs": [
+        "cloudflare-kv.stage.terraform"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 0
+    },
+    {
+      "id": "pdf-db.stage.verify",
+      "name": "pdf-db · stage · Verify",
+      "index": 2,
+      "environment": "stage",
+      "jobs": [
+        "pdf-db.stage.verify"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 0
+    },
+    {
+      "id": "pdf-web.stage.verify-deploy",
+      "name": "pdf-web · stage · Verify deploy",
+      "index": 3,
+      "environment": "stage",
+      "jobs": [
+        "pdf-web.stage.verify-deploy"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 0
+    },
+    {
+      "id": "db-migrate.stage.migrate",
+      "name": "db-migrate · stage · Migrate",
+      "index": 4,
+      "environment": "stage",
+      "jobs": [
+        "db-migrate.stage.migrate"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 1,
+      "upstreamLanes": [
+        "cloudflare-d1.stage.terraform",
+        "pdf-db.stage.verify"
+      ],
+      "upstreamJobs": [
+        "cloudflare-d1.stage.terraform",
+        "pdf-db.stage.verify"
+      ]
+    },
+    {
+      "id": "pdf-db-tests.dev.verify",
+      "name": "pdf-db-tests · dev · Verify",
+      "index": 5,
+      "environment": "dev",
+      "jobs": [
+        "pdf-db-tests.dev.verify"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 0
+    },
+    {
+      "id": "pdf-db.dev.verify",
+      "name": "pdf-db · dev · Verify",
+      "index": 6,
+      "environment": "dev",
+      "jobs": [
+        "pdf-db.dev.verify"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 0
+    },
+    {
+      "id": "pdf-web.dev.verify-deploy",
+      "name": "pdf-web · dev · Verify deploy",
+      "index": 7,
+      "environment": "dev",
+      "jobs": [
+        "pdf-web.dev.verify-deploy"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 0
+    },
+    {
+      "id": "cloudflare-d1.prod.terraform",
+      "name": "cloudflare-d1 · prod · Terraform",
+      "index": 8,
+      "environment": "prod",
+      "jobs": [
+        "cloudflare-d1.prod.terraform"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 1,
+      "upstreamLanes": [
+        "cloudflare-d1.stage.terraform"
+      ],
+      "upstreamJobs": [
+        "cloudflare-d1.stage.terraform"
+      ]
+    },
+    {
+      "id": "cloudflare-kv.prod.terraform",
+      "name": "cloudflare-kv · prod · Terraform",
+      "index": 9,
+      "environment": "prod",
+      "jobs": [
+        "cloudflare-kv.prod.terraform"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 1,
+      "upstreamLanes": [
+        "cloudflare-kv.stage.terraform"
+      ],
+      "upstreamJobs": [
+        "cloudflare-kv.stage.terraform"
+      ]
+    },
+    {
+      "id": "pdf-db.prod.verify",
+      "name": "pdf-db · prod · Verify",
+      "index": 10,
+      "environment": "prod",
+      "jobs": [
+        "pdf-db.prod.verify"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 1,
+      "upstreamLanes": [
+        "pdf-db.stage.verify"
+      ],
+      "upstreamJobs": [
+        "pdf-db.stage.verify"
+      ]
+    },
+    {
+      "id": "pdf-web.prod.verify-deploy",
+      "name": "pdf-web · prod · Verify deploy",
+      "index": 11,
+      "environment": "prod",
+      "jobs": [
+        "pdf-web.prod.verify-deploy"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 1,
+      "upstreamLanes": [
+        "pdf-web.stage.verify-deploy"
+      ],
+      "upstreamJobs": [
+        "pdf-web.stage.verify-deploy"
+      ]
+    },
+    {
+      "id": "db-migrate.prod.migrate",
+      "name": "db-migrate · prod · Migrate",
+      "index": 12,
+      "environment": "prod",
+      "jobs": [
+        "db-migrate.prod.migrate"
+      ],
+      "concurrency": 1,
+      "runsOn": "ubuntu-22.04",
+      "source": "job",
+      "level": 2,
+      "upstreamLanes": [
+        "cloudflare-d1.prod.terraform",
+        "db-migrate.stage.migrate",
+        "pdf-db.prod.verify"
+      ],
+      "upstreamJobs": [
+        "cloudflare-d1.prod.terraform",
+        "db-migrate.stage.migrate",
+        "pdf-db.prod.verify"
+      ]
+    }
+  ]
+}
