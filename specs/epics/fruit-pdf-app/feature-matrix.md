@@ -16,11 +16,11 @@ Starts as Pagewell's `feature-matrix.md` at `d0dcc906`. The **Pagewell status** 
 | Accounts, cloud storage, versions | verified (stage, 2026-11-28) | core | verified on Fruit stage: through the API (fruit-core FC1, `drive-stage` 44) and from the editor (FP2 `cloud-live`, [run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) |
 | Org sharing, links, guests | verified (stage, 2026-11-28) | core | verified on Fruit stage (fruit-core FC1 `sharing-stage` 47; a share link in the real viewer, FP2 `cloud-live`, [run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) |
 | Comments synced across people | verified on stage (Chromium, two browsers; comments on a page, not a selection) | core | verified on Fruit stage (fruit-core FC1 `review-stage` 30; two people in one document, FP2 `cloud-live`, [run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) |
-| Review requests | verified on stage through the API (emails and reminders in tests; asking from the console is later) | core | planned |
+| Review requests | verified on stage through the API (emails and reminders in tests; asking from the console is later) | core | verified on Fruit stage (fruit-core `review-stage` 30, review requests included; 2026-12-05, fruit-core main 615306f, run from a session against `fruit-core-api-edge-stage`) |
 | Request e-signatures | verified on stage (2026-12-02): two signers reach completed and the sealed PDF validates under `pdfsig` | pdf | planned |
 | Heavy jobs off-device | verified on stage (2026-12-02): eleven jobs across ten operations succeed in the deployed runner; another org cannot read them | both (core jobs-worker, pdf runner/ops) | planned |
 | Remote MCP for agents | verified on stage (2026-12-02) | core | in progress: fruit-core FC5 `mcp-stage` and FC7 `session-stage` verified on stage; the PDF app's tools run in the person's open editor (FP5 `session-live`, on stage after merge); in the cloud after W4 (FP3) |
-| Chat with documents, citations | verified on stage | core | planned |
+| Chat with documents, citations | verified on stage | core | verified on Fruit stage (fruit-core `ai-eval` 30/30 = 100% citations, target 90%; paid in credits since FC8; 2026-12-05, fruit-core main 615306f, run from a session against `fruit-core-api-edge-stage`) |
 | Edit by chat | verified on stage (2026-12-02) | both (core agent step, pdf engine tools/editor) | planned |
-| Shared AI spaces | verified on stage | core | planned |
+| Shared AI spaces | verified on stage | core | verified on Fruit stage (fruit-core `spaces-stage` 24; 2026-12-05, fruit-core main 615306f, run from a session against `fruit-core-api-edge-stage`) |
 | Printing on the web | verified on stage (2026-12-02): the print job's PDF downloads | pdf | planned |
