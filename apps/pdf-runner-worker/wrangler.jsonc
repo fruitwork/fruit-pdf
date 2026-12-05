@@ -22,7 +22,7 @@
       "containers": [
         {
           "class_name": "PdfRunner",
-          "image": "registry.cloudflare.com/fruit-pdf-pdf-runner:SOURCEHASH",
+          "image": "registry.cloudflare.com/fruit-pdf-pdf-runner:f3168aa286fe6a7ec4d4c1159794eecd",
           "instance_type": "standard-1",
           "max_instances": 5
         }
@@ -34,7 +34,7 @@
       "containers": [
         {
           "class_name": "PdfRunner",
-          "image": "registry.cloudflare.com/fruit-pdf-pdf-runner:SOURCEHASH",
+          "image": "registry.cloudflare.com/fruit-pdf-pdf-runner:f3168aa286fe6a7ec4d4c1159794eecd",
           "instance_type": "standard-1",
           "max_instances": 10
         }

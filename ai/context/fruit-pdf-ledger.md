@@ -4,7 +4,7 @@ Read first on every resume, then `fruit-factory-notes.md` and `WAITING.md` (besi
 
 ## Status (2026-12-05)
 
-FP0 ✅ (#3, #4). FP1 ✅ (#5, FP-3): pdfcraft v0.22.0 vendored with P1/P2, the Rust workspace and `crates/fruit-pdf-bridge` implementing `fruit-host` (pinned by commit), the platform removed. FP2 ✅ (FP-4: #6 bundle publishing, #7 `apps/pdf-web`, `fruit-app.yaml`, registration on stage; the stage editor opened, edited and saved a drive document through core). FP3 in progress (FP-5): part 1 publishes the runner image; part 2 brings `pdf-runner-worker` behind core's jobs-worker. fruit-core: FC1–FC4 merged (FC4 generic jobs-worker, fruitwork/fruit-core#12); release tags pending (fruit-core W1).
+FP0 ✅ (#3, #4). FP1 ✅ (#5, FP-3): pdfcraft v0.22.0 vendored with P1/P2, the Rust workspace and `crates/fruit-pdf-bridge` implementing `fruit-host` (pinned by commit), the platform removed. FP2 ✅ (FP-4: #6 bundle publishing, #7 `apps/pdf-web`, `fruit-app.yaml`, registration on stage; the stage editor opened, edited and saved a drive document through core). FP3 in progress (FP-5): part 1 (#9) publishes the runner image; part 2 brings `pdf-runner-worker` behind core's jobs-worker, verify only until the Containers token (W4). fruit-core: FC1–FC4 merged (FC4 generic jobs-worker, fruitwork/fruit-core#12); release tags pending (fruit-core W1).
 
 ### 2026-12-04
 
@@ -40,7 +40,7 @@ FP0 `mls_MRMBSSY8` · FP1 `mls_NJ292JVH` · FP2 `mls_WS2NKJXQ` · FP3 `mls_RHSDR
 | FP-2 | FP0 | #4 | done on merge |
 | FP-3 | FP1 | #5 (eb5a0bb) | done; task not minted (W2) |
 | FP-4 | FP2 | #6, #7, #8 | done; task not minted (W2) |
-| FP-5 | FP3 | (this PR, part 1) | in review; task not minted (W2) |
+| FP-5 | FP3 | #9, (this PR, part 2) | in progress; deploy waits on W4; task not minted (W2) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 
