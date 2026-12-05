@@ -24,6 +24,16 @@ Rust sources move on, the build warns until the pin is updated.
 Static Assets take files up to 25 MiB. The raw wasm is larger, so it is shipped as `.wasm.br`
 (about 13 MB) and the worker passes the compressed bytes through.
 
+## The tool catalog (FP3)
+
+`/tools.json` is the catalog fruit-core's MCP gateway reads (the manifest's `tools.catalog`, FC5):
+`{catalogVersion: 1, app: "pdf", tools: [{name, readOnly, description, inputSchema}]}`. The build
+writes it from `containers/pdf-runner/engine-tools.json`, the allowlist the runner enforces
+(`scripts/tool-catalog.mjs` refuses a malformed one), so the two cannot disagree. A change to the
+allowlist alone does not redeploy pdf-web; the next pdf-web deploy serves it. The manifest names
+the catalog once the runner is deployed (WAITING W4): a catalog with the cloud executor needs
+`bindings.runner`.
+
 ## The page API
 
 `window.fruitPdf` exposes `editor` (`FruitPdfEditor`: `open`, `save`, `isDirty`, `automation`,

@@ -7,7 +7,7 @@
 // asset (url, sha256, sourceHash); a deploy never compiles Rust.
 //
 //   build [--root <repo>]   fetch the pinned bundle, verify it, and write dist/: the page, the
-//                           bundle under pkg/<hash>/ and the generated fixtures
+//                           bundle under pkg/<hash>/, the generated fixtures and tools.json
 //
 // Node + the system `tar` and `git`. No dependencies.
 
@@ -19,6 +19,7 @@ import zlib from "node:zlib";
 
 import { MAX_ASSET, RELEASE, sha256, sourceHash as hashSources } from "../../../tooling/editor/artifact.mjs";
 import { fixturePdf } from "./fixture.mjs";
+import { readToolCatalog } from "./tool-catalog.mjs";
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PIN = path.join(APP, "editor-artifact.pin.json");
@@ -96,6 +97,8 @@ async function build() {
 
   fs.mkdirSync(path.join(dist, "fixtures"), { recursive: true });
   fs.writeFileSync(path.join(dist, "fixtures", "fixture.pdf"), fixturePdf(100));
+  // The tool catalog fruit-core's MCP gateway reads (the manifest's tools.catalog, FP3).
+  fs.writeFileSync(path.join(dist, "tools.json"), JSON.stringify(readToolCatalog()));
 
   for (const f of walk(dist)) {
     const size = fs.statSync(f).size;

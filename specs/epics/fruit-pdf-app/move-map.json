@@ -13575,13 +13575,13 @@
   {
    "path": "tests/mcp-worker/src/engine-tools.test.ts",
    "dest": "pdf",
-   "newPath": "tests/pdf-runner-worker/src/engine-tools.test.ts",
+   "newPath": "apps/pdf-web/scripts/tool-catalog.test.mjs",
    "renames": [
     "path"
    ],
    "milestone": "FP3",
-   "note": "checks the PdfCraft catalog against the runner's list; core's catalog comes from the registry",
-   "status": "planned"
+   "note": "the served catalog equals the runner allowlist (PW-108), as a node test beside the build",
+   "status": "moved"
   },
   {
    "path": "tests/mcp-worker/src/harness.ts",

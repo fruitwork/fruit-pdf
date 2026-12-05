@@ -1514,7 +1514,7 @@ Rename rules (applied by script, then reviewed): `pagewell-web-bridge` → `frui
 | `tests/mcp-worker/docs/runbook.md` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `tests/mcp-worker/eslint.config.js` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `tests/mcp-worker/package.json` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
-| `tests/mcp-worker/src/engine-tools.test.ts` | pdf | `tests/pdf-runner-worker/src/engine-tools.test.ts` | path | FP3 | planned | checks the PdfCraft catalog against the runner's list; core's catalog comes from the registry |
+| `tests/mcp-worker/src/engine-tools.test.ts` | pdf | `apps/pdf-web/scripts/tool-catalog.test.mjs` | path | FP3 | moved | the served catalog equals the runner allowlist (PW-108), as a node test beside the build |
 | `tests/mcp-worker/src/harness.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `tests/mcp-worker/src/mcp.test.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
 | `tests/mcp-worker/src/oauth.test.ts` | core | = | — | FC1 | verified | becomes the multi-app gateway in FC5 |
