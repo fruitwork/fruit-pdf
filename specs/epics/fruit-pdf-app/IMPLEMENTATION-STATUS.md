@@ -7,7 +7,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FP0 — the spec | ✅ done (FP-1 spec, FP-2 listing-ready) | #3, this PR |
 | FP1 — app skeleton | ✅ done 2026-12-05 (FP-3): Rust lane and `editor:build` green on main | #5 (eb5a0bb) |
 | FP2 — editor + import | ✅ done 2026-12-05 (FP-4): on stage the editor opened a drive document through core, saved v2, survived a stale save and restored v1; `pdf` registered and listed `available` ([run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) | #6, #7, this PR |
-| FP3 — jobs + tools through core | in progress (FP-5): #9 the runner image, #10 `pdf-runner-worker` (verify only until WAITING W4), #11 the tool catalog on pdf-web; #12 the editor on core's app tokens (FC6) | #9–#12 |
+| FP3 — jobs + tools through core | in progress (FP-5): #9 the runner image, #10 `pdf-runner-worker`, deployed on stage with the containers token (#17), #11 the tool catalog on pdf-web; #12 the editor on core's app tokens (FC6) | #9–#12, #17 |
 | FP4 — e-sign on Fruit | | |
 | FP5 — live-session executor | ✅ done 2026-12-05 (FP-7): the editor offers the catalog's tools to the person's agents through core's DocRoom relay (fruitwork/fruit-core#16, #17); reads run at once, changes are cards with Undo, removals ask first; `app-register` with `session-live` green on main (b34bce1); two `cloud.spec` races fixed in the follow-up | #13, #14 |
 | FP6 — app pages | | |
