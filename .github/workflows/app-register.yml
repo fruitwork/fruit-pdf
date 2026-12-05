@@ -2,7 +2,7 @@
 # registry as this repository (GitHub Actions OIDC, audience fruit-core-stage; core's APP_DEPLOYERS
 # lets fruitwork/fruit-pdf register "pdf"), then drive the deployed editor against core's drive
 # (tests/pdf-web-e2e cloud-live: open a drive document through the console hand-off, edit it, save
-# version 2, survive a stale save). Runs after CI converges on main, or by hand. Prod registers in FP8.
+# version 2, survive a stale save; FP5: session-live, an agent's tool calls run in that open editor). Runs after CI converges on main, or by hand. Prod registers in FP8.
 name: app-register
 
 on:
@@ -57,12 +57,13 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter @fruit-pdf/pdf-web-e2e
       - name: Browsers
         run: pnpm --dir tests/pdf-web-e2e exec playwright install --with-deps chromium
-      - name: Playwright (cloud-live, chromium)
+      # FP5: session-live, an agent's tool calls in the open editor (fruit-core's FC7 relay).
+      - name: Playwright (cloud-live, session-live, chromium)
         env:
           EDITOR_URL: https://fruit-pdf-web-stage.fruitwork.workers.dev
           LIVE_DRIVE: "1"
         run: |
-          s=0; pnpm --dir tests/pdf-web-e2e exec playwright test specs/cloud-live.spec.mjs --project chromium --trace off || s=$?
+          s=0; pnpm --dir tests/pdf-web-e2e exec playwright test specs/cloud-live.spec.mjs specs/session-live.spec.mjs --project chromium --trace off || s=$?
           node tests/pdf-web-e2e/summarize.mjs stage-live >> "$GITHUB_STEP_SUMMARY"
           exit $s
       - uses: actions/upload-artifact@v4

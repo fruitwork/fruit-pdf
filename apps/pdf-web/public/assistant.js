@@ -104,20 +104,26 @@ export function startAssistant({ cloud, automation, undo }) {
   const log = $("edit-log");
   const conversationId = `conv_${randomId()}`;
   const messages = [];
-  /** Changes made since the last save, newest last: {name, args, card}. */
+  /**
+   * Changes made since the last save, newest last: {name, args, card, engine?, via?}. An agent's
+   * change through the live session (FP5, `via: "agent"`) names an engine tool and carries its
+   * engine call; it shares this history so Undo works across both.
+   */
   const edits = [];
 
-  cloud.useProvenance(() =>
-    edits.length
-      ? {
-          record: { agent: "assistant", conversation: conversationId, tools: edits.map((e) => ({ name: e.name, args: e.args })) },
-          saved: () => {
-            edits.length = 0;
-            refreshUndo();
-          },
-        }
-      : null,
-  );
+  cloud.useProvenance(() => {
+    if (!edits.length) return null;
+    // Only the assistant's own tools are recorded on the version (core's provenance names them);
+    // an agent's engine tools are not, yet (BACKLOG).
+    const mine = edits.filter((e) => e.via !== "agent");
+    return {
+      record: mine.length ? { agent: "assistant", conversation: conversationId, tools: mine.map((e) => ({ name: e.name, args: e.args })) } : null,
+      saved: () => {
+        edits.length = 0;
+        refreshUndo();
+      },
+    };
+  });
 
   /** True while the assistant works or an undo replays steps: nothing else may change the document. */
   let working = false;
@@ -155,7 +161,7 @@ export function startAssistant({ cloud, automation, undo }) {
       for (const e of later) {
         e.card.querySelector(".step-state").textContent = "Making it again…";
         try {
-          const reply = await automation(engineCall({ name: e.name, arguments: e.args }));
+          const reply = await automation(e.engine ?? engineCall({ name: e.name, arguments: e.args }));
           if (reply.changed) {
             edits.push(e);
             e.card.querySelector(".step-state").textContent = "Changed (made again)";
@@ -172,23 +178,70 @@ export function startAssistant({ cloud, automation, undo }) {
     }
   }
 
-  /** Ask the person; resolves to whether they said yes. */
-  function confirmCard(call) {
+  /**
+   * Ask the person; resolves to whether they said yes. `who` and `text` default to the assistant's
+   * call; after `timeoutMs` (an agent's call the relay stops waiting for) the card says so and
+   * resolves no.
+   */
+  function confirmCard(call, { who = "The assistant", text = describe(call), timeoutMs = 0 } = {}) {
     return new Promise((resolve) => {
       const yes = el("button", { type: "button", class: "button primary" }, "Yes, do it");
       const no = el("button", { type: "button", class: "button" }, "No");
-      const card = el("li", { class: "step confirm", "data-tool": call.name, role: "group", "aria-label": "Confirm a step" }, el("p", {}, el("strong", {}, "The assistant wants to: "), describe(call)), el("div", { class: "step-actions" }, yes, no));
+      const card = el("li", { class: "step confirm", "data-tool": call.name, role: "group", "aria-label": "Confirm a step" }, el("p", {}, el("strong", {}, `${who} wants to: `), text), el("div", { class: "step-actions" }, yes, no));
       log.append(card);
-      const done = (ok) => {
+      let timer = 0;
+      const done = (ok, said = ok ? "You said yes" : "You said no") => {
+        clearTimeout(timer);
+        if (!yes.isConnected) return;
         yes.remove();
         no.remove();
-        card.querySelector(".step-actions").append(el("span", { class: "muted" }, ok ? "You said yes" : "You said no"));
+        card.querySelector(".step-actions").append(el("span", { class: "muted" }, said));
         resolve(ok);
       };
+      if (timeoutMs > 0) timer = setTimeout(() => done(false, "No answer in time: not done"), timeoutMs);
       yes.addEventListener("click", () => done(true));
       no.addEventListener("click", () => done(false));
       yes.focus();
     });
+  }
+
+  /**
+   * An agent's tool call through the live session (FP5): `{tool, args, readOnly, confirm, text,
+   * timeoutMs}`, an engine tool on the open document. A card shows it; a change gets Undo and joins
+   * the history; `confirm` asks first. Resolves `{ok, changed, result}` or `{ok: false, code, message}`.
+   */
+  async function runAgentCall({ tool, args, readOnly, confirm, text, timeoutMs }) {
+    if (working) return { ok: false, code: "busy", message: "The assistant is changing the document; try again in a moment" };
+    const call = { name: tool, arguments: args };
+    if (confirm && !(await confirmCard(call, { who: "An agent", text, timeoutMs }))) {
+      return { ok: false, code: "declined", message: "The person said no; do not try this again unless they ask" };
+    }
+    if (working) return { ok: false, code: "busy", message: "The assistant is changing the document; try again in a moment" };
+    const card = el("li", { class: "step agent", "data-tool": tool }, el("p", {}, el("strong", {}, "Agent: "), text), el("span", { class: "step-state muted" }, "Working…"));
+    log.append(card);
+    working = true;
+    refreshUndo();
+    try {
+      const engine = { tool, args };
+      const reply = await automation(engine);
+      if (!readOnly && reply.changed) {
+        const edit = { name: tool, args, engine, via: "agent", card };
+        card.append(el("button", { type: "button", class: "button undo-step", onclick: () => void undoStep(edit) }, "Undo"));
+        edits.push(edit);
+        card.querySelector(".step-state").textContent = "Changed (not saved yet)";
+      } else {
+        card.querySelector(".step-state").textContent = readOnly ? "Done" : "Nothing changed";
+      }
+      return { ok: true, changed: Boolean(reply.changed), result: reply.result };
+    } catch (err) {
+      const message = String(err?.message ?? err).slice(0, 500);
+      card.querySelector(".step-state").textContent = `Failed: ${message.slice(0, 200)}`;
+      card.classList.add("failed");
+      return { ok: false, code: "tool_failed", message };
+    } finally {
+      working = false;
+      refreshUndo();
+    }
   }
 
   async function runServerTool(call) {
@@ -312,8 +365,9 @@ export function startAssistant({ cloud, automation, undo }) {
       return working;
     },
     get edits() {
-      return edits.map((e) => ({ name: e.name, args: e.args }));
+      return edits.map((e) => ({ name: e.name, args: e.args, ...(e.via ? { via: e.via } : {}) }));
     },
+    runAgentCall,
     conversationId,
   };
 }

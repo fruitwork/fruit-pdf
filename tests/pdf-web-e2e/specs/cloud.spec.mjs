@@ -387,7 +387,8 @@ test("the editor renews its token and uses the new one from then on", async ({ c
   await page.clock.fastForward(31_000);
   await expect.poll(() => renewals.length, { timeout: 20_000 }).toBe(1);
   expect(renewals[0]).toBe(`Bearer ${TOKEN}`);
-  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("fruit-pdf.session")).token)).toBe(NEW);
+  // The renewal is counted as it is asked for; the tab stores the new token once the answer arrives.
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("fruit-pdf.session")).token)).toBe(NEW);
   // The next call to the drive carries the new token, and only it.
   drive.auth.clear();
   await page.evaluate((doc) => window.fruitPdf.cloud.api(`/documents/${doc}`).catch(() => undefined), DOC);
@@ -480,6 +481,60 @@ test("review: @ suggests people with access by name, and choosing one writes the
   await expect.poll(() => review.posted.at(-1)?.body).toBe("Please check @bea@example.com and @carl@example.com @d");
 });
 
+test("live session (FP5): relayed tool calls run in the tab, a change has Undo, a delete asks first, and no saving means no changes", async ({ context, page }) => {
+  await fakeDrive(context);
+  const review = await fakeReview(context);
+  await page.addInitScript(([apiBase, orgId, token]) => sessionStorage.setItem("fruit-pdf.session", JSON.stringify({ token, apiBase, orgId })), [API, ORG, TOKEN]);
+  await page.goto(`/edit/${DOC}?org=${ORG}`);
+  await page.waitForFunction(() => window.fruitPdf?.session, null, { timeout: 150_000 });
+  await expect.poll(() => review.commands.find((c) => c.type === "session.register")?.tools?.length).toBe(111);
+
+  const relay = async (callId, tool, args = {}) => {
+    review.room.send(JSON.stringify({ type: "session.call", callId, app: "pdf", tool, args, timeoutMs: 60_000 }));
+    await expect.poll(() => review.commands.some((c) => c.type === "session.result" && c.callId === callId), { timeout: 30_000 }).toBe(true);
+    return review.commands.find((c) => c.type === "session.result" && c.callId === callId);
+  };
+
+  // Bea holds the lease: reads run, changes are refused.
+  expect(await relay("c1", "page_rotate", { degrees: 90 })).toMatchObject({ ok: false, error: { code: "read_only" } });
+  const inspected = await relay("c2", "doc_inspect");
+  expect(inspected.ok).toBe(true);
+  expect(inspected.result.changed).toBe(false);
+  expect(inspected.result.result[0].document.pages).toBeGreaterThan(1);
+  const pages = inspected.result.result[0].document.pages;
+  expect((await relay("c3", "no_such_tool")).error.code).toBe("unknown_tool");
+
+  // This tab takes over: a change runs, as a card in the Edit tab with Undo; nothing is saved.
+  await page.locator("#lease").getByRole("button", { name: "Take over" }).click();
+  await expect(page.locator("#save")).toBeEnabled();
+  expect(await relay("c4", "page_rotate", { degrees: 90, pages: [1] })).toMatchObject({ ok: true, result: { changed: true, saved: false } });
+  await expect(page.locator("#edit-pane")).toBeVisible();
+  const card = page.locator("#edit-log li.step.agent", { hasText: "page rotate" });
+  await expect(card.locator(".step-state")).toHaveText("Changed (not saved yet)");
+  await expect(card.locator("strong")).toHaveText("Agent:");
+  expect(await page.evaluate(() => window.fruitPdf.assistant.edits)).toEqual([{ name: "page_rotate", args: { degrees: 90, pages: [1] }, via: "agent" }]);
+  await card.getByRole("button", { name: "Undo" }).click();
+  await expect(card.locator(".step-state")).toHaveText("Undone");
+  expect(await page.evaluate(() => window.fruitPdf.assistant.edits)).toEqual([]);
+
+  // Deleting a page asks first: no is the agent's answer, and nothing changed.
+  review.room.send(JSON.stringify({ type: "session.call", callId: "c5", app: "pdf", tool: "page_delete", args: { pages: [1] }, timeoutMs: 60_000 }));
+  const ask = page.locator("#edit-log li.step.confirm").last();
+  await expect(ask).toContainText('An agent wants to: page delete {"pages":[1]}');
+  await ask.getByRole("button", { name: "No" }).click();
+  await expect.poll(() => review.commands.find((c) => c.callId === "c5")).toMatchObject({ ok: false, error: { code: "declined" } });
+  expect((await relay("c6", "doc_inspect")).result.result[0].document.pages).toBe(pages);
+  // Yes: the page goes, in this tab only.
+  review.room.send(JSON.stringify({ type: "session.call", callId: "c7", app: "pdf", tool: "page_delete", args: { pages: [1] }, timeoutMs: 60_000 }));
+  await page.locator("#edit-log li.step.confirm").last().getByRole("button", { name: "Yes, do it" }).click();
+  await expect.poll(() => review.commands.find((c) => c.callId === "c7")).toMatchObject({ ok: true, result: { changed: true } });
+  expect((await relay("c8", "doc_inspect")).result.result[0].document.pages).toBe(pages - 1);
+  // Another app's call is not this tab's to answer.
+  review.room.send(JSON.stringify({ type: "session.call", callId: "c9", app: "sample", tool: "sample_stamp", args: {}, timeoutMs: 60_000 }));
+  await page.waitForTimeout(500);
+  expect(review.commands.some((c) => c.callId === "c9")).toBe(false);
+});
+
 test("review: comments show as text, someone else's lease turns Save off, taking over turns it on, and live events arrive", async ({ context, page }) => {
   await fakeDrive(context);
   const review = await fakeReview(context);
@@ -500,7 +555,11 @@ test("review: comments show as text, someone else's lease turns Save off, taking
   // Taking over breaks the lease; it is free, so this tab takes it, and Save comes back.
   await page.locator("#lease").getByRole("button", { name: "Take over" }).click();
   await expect(page.locator("#save")).toBeEnabled();
-  expect(review.commands.map((c) => c.type)).toEqual(["lease.break", "lease.take"]);
+  // The tab also offers its tools for the person's agents (the live session, FP5) when it joins.
+  const offered = review.commands.find((c) => c.type === "session.register");
+  expect(offered?.app).toBe("pdf");
+  expect(offered?.tools).toContain("page_rotate");
+  expect(review.commands.filter((c) => !c.type.startsWith("session.")).map((c) => c.type)).toEqual(["lease.break", "lease.take"]);
 
   // A comment on page 3, with the words it is about.
   await page.locator("#comment-page").fill("3");

@@ -1,0 +1,20 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FP-7
+  title: "FP5: live-session executor"
+spec:
+  goal: "The person's agents run Fruit PDF's tools in the person's open editor: the tab registers the catalog's tools with the document's DocRoom (fruit-core FC7), runs relayed calls through the bridge, shows each change as a card with Undo, and asks first before removing content; the manifest declares the catalog with the session executor."
+  affects:
+    - "apps/pdf-web/**"
+    - "tooling/app/**"
+    - "fruit-app.yaml"
+    - "tests/pdf-web-e2e/**"
+    - ".github/workflows/**"
+    - "specs/epics/fruit-pdf-app/**"
+    - "tasks/**"
+    - "ai/context/fruit-pdf-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "with FC7, the scripted MCP session test (session-live) passes on stage"
+  gates: []

@@ -305,7 +305,7 @@ export async function openFromDrive({ docId, say, openBytes, automation, leave }
           "content-type": "application/pdf",
           "x-fruit-core-base-version": String(base),
           ...(pages ? { "x-fruit-core-page-count": String(pages) } : {}),
-          ...(prov ? { "x-fruit-core-provenance": toBase64Url(JSON.stringify(prov.record)) } : {}),
+          ...(prov?.record ? { "x-fruit-core-provenance": toBase64Url(JSON.stringify(prov.record)) } : {}),
         },
         body: bytes,
       });
@@ -431,7 +431,7 @@ export async function openFromDrive({ docId, say, openBytes, automation, leave }
     print,
     split,
     ensureText,
-    /** The assistant's record for the next save: `fn()` → {record, saved} or null. */
+    /** The assistant's record for the next save: `fn()` → {record (or null: nothing to record), saved} or null. */
     useProvenance(fn) {
       provenance = fn;
     },

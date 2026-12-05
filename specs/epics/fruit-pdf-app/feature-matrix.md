@@ -19,7 +19,7 @@ Starts as Pagewell's `feature-matrix.md` at `d0dcc906`. The **Pagewell status** 
 | Review requests | verified on stage through the API (emails and reminders in tests; asking from the console is later) | core | planned |
 | Request e-signatures | verified on stage (2026-12-02): two signers reach completed and the sealed PDF validates under `pdfsig` | pdf | planned |
 | Heavy jobs off-device | verified on stage (2026-12-02): eleven jobs across ten operations succeed in the deployed runner; another org cannot read them | both (core jobs-worker, pdf runner/ops) | planned |
-| Remote MCP for agents | verified on stage (2026-12-02) | core | planned |
+| Remote MCP for agents | verified on stage (2026-12-02) | core | in progress: fruit-core FC5 `mcp-stage` and FC7 `session-stage` verified on stage; the PDF app's tools run in the person's open editor (FP5 `session-live`, on stage after merge); in the cloud after W4 (FP3) |
 | Chat with documents, citations | verified on stage | core | planned |
 | Edit by chat | verified on stage (2026-12-02) | both (core agent step, pdf engine tools/editor) | planned |
 | Shared AI spaces | verified on stage | core | planned |

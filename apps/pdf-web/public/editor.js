@@ -245,6 +245,9 @@ if (spaceToken) {
     window.fruitPdf.ask = startAsk({ cloud, automation });
     const { startAssistant } = await import("/assistant.js");
     window.fruitPdf.assistant = startAssistant({ cloud, automation, undo: undoLast });
+    // The live session (FP5): the person's agents run the engine's tools in this tab.
+    const { startLiveSession } = await import("/session.js");
+    window.fruitPdf.session = await startLiveSession({ review, assistant: window.fruitPdf.assistant });
     const printButton = $("print");
     printButton.hidden = false;
     printButton.addEventListener("click", () => {

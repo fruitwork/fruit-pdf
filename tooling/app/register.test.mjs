@@ -14,6 +14,17 @@ test("the committed manifest loads, opens PDFs and points at pdf-web", () => {
   assert.equal(r.manifest.routes.editor, "https://fruit-pdf-web-{env}.fruitwork.workers.dev/edit/{docId}?org={orgId}");
   // No binding before its worker exists: core would mark the app unavailable.
   assert.deepEqual(r.manifest.bindings, {});
+  // FP5: the editor's tools, for the person's agents through the live session.
+  assert.deepEqual(r.manifest.tools, { catalog: "https://fruit-pdf-web-{env}.fruitwork.workers.dev/tools.json", executors: ["session"] });
+});
+
+test("tools: an https catalog, known executors, and the cloud only with a runner", () => {
+  const base = readFileSync(new URL("../../fruit-app.yaml", import.meta.url), "utf8").replace(/tools:[\s\S]*$/, "");
+  const withTools = (t) => loadManifest(`${base}tools: ${JSON.stringify(t)}\n`);
+  assert.equal(withTools({ catalog: "https://x/tools.json", executors: ["session"] }).ok, true);
+  assert.equal(withTools({ catalog: "http://x/tools.json", executors: ["session"] }).ok, false);
+  assert.equal(withTools({ catalog: "https://x/tools.json", executors: ["phone"] }).ok, false);
+  assert.match(withTools({ catalog: "https://x/tools.json", executors: ["cloud"] }).errors.join(), /bindings.runner/);
 });
 
 test("a broken manifest is refused before core sees it", () => {
