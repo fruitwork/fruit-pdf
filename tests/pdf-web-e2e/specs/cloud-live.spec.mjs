@@ -181,6 +181,8 @@ test("two people in one document: one holds the edit lease, comments arrive live
 });
 
 test("two signers sign in the real signing page (one on a phone-sized screen); the envelope moves to completion", async ({ browser }) => {
+  // Envelopes are served by fruit-pdf's app worker through core's /v1/apps/pdf/* (FP4); core answers 404 until then.
+  test.skip(process.env.LIVE_SIGN !== "1", "e-sign returns with fruit-pdf's app worker (FP4)");
   const owner = await signIn();
   const A = `/v1/organizations/${owner.orgId}`;
   let res = await call(owner.token, "POST", `${A}/documents?name=ToSign.pdf`, { body: fixturePdf(2), headers: { "content-type": "application/pdf", "x-fruit-core-page-count": "2" } });
