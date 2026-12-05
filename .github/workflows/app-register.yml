@@ -1,0 +1,75 @@
+# Fruit PDF on fruit-core's stage, after each deploy (FP2): register fruit-app.yaml with core's app
+# registry as this repository (GitHub Actions OIDC, audience fruit-core-stage; core's APP_DEPLOYERS
+# lets fruitwork/fruit-pdf register "pdf"), then drive the deployed editor against core's drive
+# (tests/pdf-web-e2e cloud-live: open a drive document through the console hand-off, edit it, save
+# version 2, survive a stale save). Runs after CI converges on main, or by hand. Prod registers in FP8.
+name: app-register
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: app-register
+  cancel-in-progress: false
+
+jobs:
+  register:
+    name: register on stage
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @fruit-pdf/app-tooling
+      - name: tooling/app/register.mjs
+        run: node tooling/app/register.mjs --env stage
+
+  editor-live:
+    name: editor on stage · drive
+    needs: register
+    # Playwright's browsers and their system deps support ubuntu 24.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @fruit-pdf/pdf-web-e2e
+      - name: Browsers
+        run: pnpm --dir tests/pdf-web-e2e exec playwright install --with-deps chromium
+      - name: Playwright (cloud-live, chromium)
+        env:
+          EDITOR_URL: https://fruit-pdf-web-stage.fruitwork.workers.dev
+          LIVE_DRIVE: "1"
+        run: |
+          s=0; pnpm --dir tests/pdf-web-e2e exec playwright test specs/cloud-live.spec.mjs --project chromium --trace off || s=$?
+          node tests/pdf-web-e2e/summarize.mjs stage-live >> "$GITHUB_STEP_SUMMARY"
+          exit $s
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-web-e2e-stage-live
+          path: |
+            tests/pdf-web-e2e/test-results
+            tests/pdf-web-e2e/results.json
+          retention-days: 14

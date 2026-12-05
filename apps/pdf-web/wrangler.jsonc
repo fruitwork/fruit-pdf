@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Per-environment name (fruit-pdf-web-<env>) comes from component.yaml.
+  "name": "fruit-pdf-web",
+  // Workers Logs: our own logs are kept, but not the per-request invocation log, which records
+  // the full request URL, and with it the signing (/s/<token>) and space (/space/<token>)
+  // tokens in this app's paths.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-05-01",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    // The worker answers /edit/* and serves the wasm pre-compressed; everything else
+    // falls through to the assets.
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  }
+}

@@ -4,7 +4,7 @@ Starts as Pagewell's `feature-matrix.md` at `d0dcc906`. The **Pagewell status** 
 
 | Feature | Pagewell status (frozen) | Repo | Fruit status |
 |---|---|---|---|
-| Edit a PDF in the browser: open a local file, edit, save to disk, undo tool edits | verified (Chromium, Firefox, WebKit) | pdf | planned |
+| Edit a PDF in the browser: open a local file, edit, save to disk, undo tool edits | verified (Chromium, Firefox, WebKit) | pdf | moved (FP2: `apps/pdf-web`, `pdf-web-e2e` in three engines) |
 | View, search, organize | verified (Chromium, Firefox, WebKit) | pdf | planned |
 | Merge, split | verified on stage (2026-12-02): merge and split run in the deployed runner and make new documents; Split in the editor (PW-71) | pdf | planned |
 | Forms fill and author | verified (Chromium, Firefox, WebKit; values survive a save) | pdf | planned |
@@ -13,7 +13,7 @@ Starts as Pagewell's `feature-matrix.md` at `d0dcc906`. The **Pagewell status** 
 | OCR, non-Latin scripts | deferred: engine limit, tracked upstream | pdf | deferred (same reason as Pagewell) |
 | Edit existing text | deferred: not built here (design §5) | pdf | deferred (same reason as Pagewell) |
 | Office ⇄ PDF | deferred (2026-12-01): needs a quarantined intake and its own LibreOffice container apart from the signing ID; reasons in `GAPS.md` › Office → PDF | pdf | deferred (same reason as Pagewell) |
-| Accounts, cloud storage, versions | verified (stage, 2026-11-28) | core | planned |
+| Accounts, cloud storage, versions | verified (stage, 2026-11-28) | core | verified on Fruit stage through the API (fruit-core FC1, `drive-stage` 44); from the editor: FP2 `cloud-live` |
 | Org sharing, links, guests | verified (stage, 2026-11-28) | core | planned |
 | Comments synced across people | verified on stage (Chromium, two browsers; comments on a page, not a selection) | core | planned |
 | Review requests | verified on stage through the API (emails and reminders in tests; asking from the console is later) | core | planned |
