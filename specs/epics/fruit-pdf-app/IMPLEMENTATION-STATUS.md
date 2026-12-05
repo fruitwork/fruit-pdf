@@ -7,7 +7,7 @@ As-built ≠ intent. This file records what actually shipped, and every place th
 | FP0 — the spec | ✅ done (FP-1 spec, FP-2 listing-ready) | #3, this PR |
 | FP1 — app skeleton | ✅ done 2026-12-05 (FP-3): Rust lane and `editor:build` green on main | #5 (eb5a0bb) |
 | FP2 — editor + import | ✅ done 2026-12-05 (FP-4): on stage the editor opened a drive document through core, saved v2, survived a stale save and restored v1; `pdf` registered and listed `available` ([run](https://github.com/fruitwork/fruit-pdf/actions/runs/47501706824)) | #6, #7, this PR |
-| FP3 — jobs + tools through core | in progress (FP-5): #9 the runner image, #10 `pdf-runner-worker` (verify only until WAITING W4); part 3, the tool catalog on pdf-web, in review | FP-5 PRs |
+| FP3 — jobs + tools through core | in progress (FP-5): #9 the runner image, #10 `pdf-runner-worker` (verify only until WAITING W4), #11 the tool catalog on pdf-web; part 4, the editor on core's app tokens (FC6), in review | FP-5 PRs |
 | FP4 — e-sign on Fruit | | |
 | FP5 — live-session executor | | |
 | FP6 — app pages | | |
@@ -44,7 +44,7 @@ No Workers-and-D1-only baseline is supported by the software-factory skill (cirr
 - **A pin may only name this repository's release** (`checkPin`, tested): the first part-2 pin is the bundle part 1 published from `main`.
 - **The manifest declares no binding yet.** Core marks an app unavailable when a declared worker is not bound, so `bindings.app`, `bindings.runner`, `jobs` and `tools` join with their workers (FP3, FP4); `routes.pages` with the app pages (FP6). Local validation is a shape check until `@fruit/contracts` is released (fruit-core W1); core validates in full on registration.
 - **Registration and the stage editor proof run in `app-register.yml`,** after CI on `main`: register on stage, check `GET /v1/apps` lists `pdf` as available, then `cloud-live.spec.mjs` (chromium) opens a drive document on stage through the console hand-off, saves version 2 and survives a stale save.
-- **Open with from core's drive does not hand over a session yet** (FC3 opens the app's editor without one); core's Open does, to this same origin. fruit-core FC6 (`fwa_` sessions) replaces both.
+- **Open with from core's drive does not hand over a session yet** (FC3 opens the app's editor without one); core's Open does, to this same origin. fruit-core FC6 (`fwa_` sessions) replaces both. *FC6 (fruitwork/fruit-core#15): both now hand the tab an app token scoped to `pdf`.*
 - **The live signing spec waits for FP4** (`LIVE_SIGN=1` runs it): core answers 404 for envelopes until fruit-pdf's app worker serves them. The first stage run passed the other three live specs (drive, share link, two people in one document).
 
 ### FP3 — jobs and tools through core (FP-5)
@@ -58,6 +58,7 @@ No Workers-and-D1-only baseline is supported by the software-factory skill (cirr
 - **Stage and prod verify only.** Deploying a Container needs a Containers Edit token and Workers Paid; the workspace has only the workers-deploy token (WAITING W4). Until then the worker is dry-run on every PR and `main`, the pin is checked, and the manifest keeps no runner (core would list the app unavailable). The deploy rule, token, image push, `RUNNER_PDF` in fruit-core and the manifest's `bindings.runner`/`jobs` land together after W4.
 - **Legacy container scheduling kept.** wrangler 4 warns that the default (non Durable Object) scheduling is deprecated; it is what Pagewell ran in production. Moving to `scheduling_policy: durable_object` changes the config shape and needs a replacement application (BACKLOG).
 - **The tool catalog is served by pdf-web** (`/tools.json`, part 3), built from the runner's allowlist (111 tools): `{catalogVersion: 1, app: "pdf", tools: [{name, readOnly, description, inputSchema}]}`. fruit-core has no catalog schema yet; FC5 adopts this shape into `@fruit/contracts`. The manifest names it after W4 (`tools` with the cloud executor needs `bindings.runner`), so FC5 is proven on stage with the sample app's catalog first.
+- **The editor is on core's app tokens (part 4, after fruitwork/fruit-core#15).** It renews at `/v1/auth/app-tokens/renew` and its print and split jobs name `app: "pdf"`, which core's jobs-worker requires (FC4) and the edge checks against the token's app (FC6). The hand-off message is unchanged. The live specs mint with `POST /v1/auth/app-tokens {appId: "pdf", …}`.
 - **The `sign` instance waits for FP4.** Core's protocol names `org:<id>` instances only; Pagewell's platform-wide `sign` instance for `sign_complete` comes back with the sign module.
 
 ## Inherited departures
