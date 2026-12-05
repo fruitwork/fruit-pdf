@@ -1,0 +1,90 @@
+# Fruit PDF's Rust lane: the product crates (crates/fruit-pdf-*) against the vendored PdfCraft,
+# and the editor bundle's budget. Separate from ci.yml (orun's plan and convergence), which owns
+# deployment. Publishing the editor bundle (Pagewell's editor-artifacts release) returns with
+# apps/pdf-web in FP2; editor-e2e with it, pdf-runner with the runner worker in FP3.
+name: rust
+
+on:
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "rustfmt.toml"
+      - ".cargo/**"
+      - "crates/**"
+      - "vendor/pdfcraft/**"
+      - "tooling/editor/**"
+      - ".github/workflows/rust.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "rustfmt.toml"
+      - ".cargo/**"
+      - "crates/**"
+      - "vendor/pdfcraft/**"
+      - "tooling/editor/**"
+      - ".github/workflows/rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Must equal the wasm-bindgen crate pinned in Cargo.toml.
+  WASM_BINDGEN_VERSION: "0.2.129"
+
+jobs:
+  check:
+    name: fmt · clippy · test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: fruit-pdf-native
+      - name: fmt
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: test
+        run: cargo test --workspace --locked
+
+  wasm:
+    name: editor:build (wasm + budget)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: fruit-pdf-wasm
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ env.WASM_BINDGEN_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      # Builds the bridge for wasm32, generates the JS module, reports raw/gzip/brotli to the
+      # step summary and fails if the wasm's brotli size grows past Pagewell's measured budget.
+      - name: editor:build
+        run: node tooling/editor/build.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fruit-pdf-editor-wasm
+          path: dist/editor
+          retention-days: 7

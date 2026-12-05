@@ -6,13 +6,13 @@ metadata:
   labels:
     domain: infra
     scope: database
-    team: platform
+    team: fruit-pdf
     layer: data
 
 spec:
   type: db-migrate
   lifecycle: production
-  owner: platform
+  owner: fruit-pdf
   # Its pages, attached to it in the workspace's catalog: what the Docs
   # library shows for it, and what the catalog's docs and runbook checks read.
   # Generated from what this manifest declares
@@ -25,17 +25,19 @@ spec:
   domain: infra
 
   dependsOn:
-    - component: db
+    - component: pdf-db
     # Migrations target the database the `cloudflare-d1` component creates, and
     # find it through the wiring document that component lease-publishes
     # post-apply.
     - component: cloudflare-d1
 
-  path: packages/db/src/migrations
+  path: packages/pdf-db/src/migrations
 
   parameters:
     nodeVersion: "20"
     pnpmVersion: "10.12.1"
+    # The package whose dist/runner/cli.js runs the migrations (path sits two levels below it).
+    buildFilter: "@fruit-pdf/db"
     owner: sourceplane
     repo: fruit-pdf
 

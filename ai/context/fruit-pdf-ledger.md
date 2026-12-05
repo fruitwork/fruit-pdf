@@ -2,7 +2,11 @@
 
 Read first on every resume, then `fruit-factory-notes.md` and `WAITING.md` (beside the checkouts, outside the repo), `orun task epic show fruit-pdf-app`, `specs/epics/fruit-pdf-app/IMPLEMENTATION-STATUS.md`, `MOVE-MAP.md`, and `gh pr list --state all`. The paired platform ledger is fruitwork/fruit-core `ai/context/fruit-core-ledger.md`.
 
-## Status (2026-12-04)
+## Status (2026-12-05)
+
+FP0 ✅ (#3, #4). FP1 in review (FP-3): pdfcraft v0.22.0 vendored with P1/P2, the Rust workspace and `crates/fruit-pdf-bridge` implementing `fruit-host`, the platform removed (`packages/pdf-db` keeps the D1 wiring). Its Rust lane needs fruit-core's `contracts-v0.1.0` tag (WAITING W1). fruit-core FC1 ✅ (stage verified) and FC2 merged (fruitwork/fruit-core#8; tag pending).
+
+### 2026-12-04
 
 Phase A done: workspace `fruit-pdf` = `ws_PZ26XB18` under `openproduct-k3vfwcch`; cirrus-baseline v29 bootstrapped in one run (PR #1, #2); stage and prod healthy (its platform workers are removed in FP1). Epic EP-2 minted with FP0–FP8; FP-1 (this PR) and FP-2 open. fruit-core FC0 ✅ (fruitwork/fruit-core #3, #4).
 
@@ -21,7 +25,7 @@ Phase A done: workspace `fruit-pdf` = `ws_PZ26XB18` under `openproduct-k3vfwcch`
 | Baseline | `cirrus-baseline` `baseline-v29` (v28 requested; the registry resolves it to v29) |
 | `PAGEWELL_REF` | `d0dcc906862d56b7b2b0ce269b1d725ecd00ab2e` |
 | `PDFCRAFT_REF` | `v0.22.0` = `ac140f809d554981a5276d748e6193fcf4d4bdfa` (re-added as a subtree in FP1) |
-| Contracts | none pinned yet (fruit-core FC2 releases `contracts-v0.1.0`; FP1 pins it) |
+| Contracts | `fruit-host` pinned to fruit-core tag `contracts-v0.1.0` (Cargo git dependency, FP1); the npm tarballs are pinned when the first app worker lands (FP2) |
 | Epic | `fruit-pdf-app` = EP-2 (`epc_M8VHPWN3`), cluster FP |
 
 ## Milestones (Orunbase ids)
@@ -33,7 +37,8 @@ FP0 `mls_MRMBSSY8` · FP1 `mls_NJ292JVH` · FP2 `mls_WS2NKJXQ` · FP3 `mls_RHSDR
 | Key | Milestone | PR | Rung |
 |---|---|---|---|
 | FP-1 | FP0 | #3 (bcbb206) | done on merge |
-| FP-2 | FP0 | (this PR) | |
+| FP-2 | FP0 | #4 | done on merge |
+| FP-3 | FP1 | (this PR) | awaiting W1 (tag), W2 (mint) |
 
 ## Skill revisions run under (orun skills list, 2026-12-04)
 

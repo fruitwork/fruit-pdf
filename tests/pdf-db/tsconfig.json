@@ -1,0 +1,21 @@
+{
+  "extends": "../../tooling/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["jest", "node"],
+    "allowSyntheticDefaultImports": true,
+    "composite": false,
+    "incremental": false,
+    "declaration": false,
+    "declarationMap": false,
+    "baseUrl": ".",
+    "paths": {
+      "@fruit-pdf/db": ["../../packages/pdf-db/src/index.ts"],
+      "@fruit-pdf/db/d1": ["../../packages/pdf-db/src/d1/index.ts"],
+      "@fruit-pdf/db/runner": ["../../packages/pdf-db/src/runner/index.ts"],
+      "@fruit-pdf/db/manifest": ["../../packages/pdf-db/src/manifest.ts"],
+      "@fruit-pdf/db/types": ["../../packages/pdf-db/src/types.ts"],
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

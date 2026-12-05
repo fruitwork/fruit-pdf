@@ -1,5 +1,5 @@
 {
-  "name": "@saas/eslint-config",
+  "name": "@fruit-pdf/eslint-config",
   "version": "0.0.0",
   "private": true,
   "type": "module",

@@ -1,0 +1,35 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: FP-3
+  title: "FP1: the app skeleton — PdfCraft vendored, the bridge on fruit-host, the platform removed"
+spec:
+  goal: "fruit-pdf vendors storytold/pdfcraft at v0.22.0 with Pagewell's patches P1/P2, builds a Rust workspace whose crates/fruit-pdf-bridge implements fruit-core's fruit-host HostBridge (contracts-v0.1.0), and keeps only the app's own wiring (D1 as packages/pdf-db, KV, CI lanes, intent.yaml) from the cirrus baseline."
+  affects:
+    - "vendor/**"
+    - "crates/**"
+    - "Cargo.toml"
+    - "Cargo.lock"
+    - "rust-toolchain.toml"
+    - "rustfmt.toml"
+    - ".cargo/**"
+    - ".github/workflows/rust.yml"
+    - "apps/**"
+    - "packages/**"
+    - "tests/**"
+    - "infra/**"
+    - "tooling/**"
+    - "intent.yaml"
+    - "package.json"
+    - "pnpm-workspace.yaml"
+    - "pnpm-lock.yaml"
+    - "specs/epics/fruit-pdf-app/**"
+    - "tasks/**"
+    - "ai/context/fruit-pdf-ledger.md"
+    - "WAITING.md"
+  doneWhen:
+    - "cargo fmt --check, cargo clippy --workspace -D warnings and cargo test --workspace pass in CI"
+    - "pnpm editor:build (wasm + budget report) passes in CI, within 10,666,672 B brotli"
+    - "pnpm brand:check is clean; apps/ holds no platform worker"
+    - "the vendor tree equals Pagewell's vendor/pdfcraft at d0dcc906"
+  gates: []
