@@ -1,5 +1,11 @@
 # Fruit PDF
 
+<!-- orunbase:about:start -->
+> **Built with [Orunbase](https://orunbase.com)**, the foundation for your software factory. This product started from an Orunbase baseline, a well-architected starting point for its stack and business logic. Its standards, guardrails and pipelines are written down as intent with [orun](https://github.com/sourceplane/orun), platform discipline as code, so coding agents get full context and work within the platform's standards.
+>
+> [Orunbase baselines](https://orunbase.com/baselines/) · [orun docs](https://orun.dev/)
+<!-- orunbase:about:end -->
+
 **Fruit PDF: the PDF app of Fruit.work, built on PdfCraft.**
 
 Edit PDFs in the browser, run heavy jobs (OCR, compress, merge, split, redact, flatten, render, print and more) in a sandboxed runner, and send documents for simple electronic signature. Fruit PDF plugs into [fruit-core](https://github.com/fruitwork/fruit-core) for sign-in, organisations, the drive, comments, Ask and the MCP endpoint, so it keeps no identity, org, billing or drive of its own. Its own database holds only envelopes, signers, fields and evidence.
